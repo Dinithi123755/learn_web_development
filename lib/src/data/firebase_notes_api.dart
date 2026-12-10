@@ -13,10 +13,9 @@ class FirebaseNotesApi implements NotesSource {
   FirebaseNotesApi({
     required this.userId,
     http.Client? client,
-    FirebaseAuth? auth,
+    this._auth,
     String? databaseUrl,
   }) : _client = client ?? http.Client(),
-       _auth = auth,
        _databaseUrl = databaseUrl ?? FirebaseAppConfig.databaseUrl;
 
   static const _projectId = FirebaseAppConfig.projectId;

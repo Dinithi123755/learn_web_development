@@ -87,6 +87,26 @@ class StudyStore {
     )
   ''');
 
+  Future<String?> noteSetting(String key) async {
+    final db = await _database;
+    final rows = await db.query(
+      'note_settings',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.single['value'] as String;
+  }
+
+  Future<void> saveNoteSetting(String key, String value) async {
+    final db = await _database;
+    await db.insert('note_settings', {
+      'key': key,
+      'value': value,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
   Future<void> selectNotesSource(String source) async {
     if (_databaseName != _legacyDatabaseName) return;
     final db = await _database;

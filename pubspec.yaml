@@ -66,6 +66,7 @@ flutter:
   assets:
     - assets/course.json
     - assets/web_logo.png
+    - assets/notes_api_certificate.pem
 
   # To add assets to your application, add an assets section, like this:
   # assets:

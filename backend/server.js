@@ -1,63 +1,18 @@
 const express = require('express');
-const { createHash } = require('node:crypto');
+const https = require('node:https');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
+const { createHash } = require('node:crypto');
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
-const database = new DatabaseSync(process.env.NOTES_DB ?? join(__dirname, 'notes.sqlite'));
+const databaseUrl = (process.env.FIREBASE_DATABASE_URL
+  ?? 'https://web-development-app-3dc38-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/+$/, '');
 const topics = new Set(
   JSON.parse(readFileSync(join(__dirname, '../assets/course.json'), 'utf8')).map(({ id }) => id),
 );
 const segmenter = new Intl.Segmenter();
-const fields = ['topicId', 'title', 'body'];
-
-database.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;');
-
-function transaction(work) {
-  database.exec('BEGIN IMMEDIATE');
-  try {
-    const result = work();
-    database.exec('COMMIT');
-    return result;
-  } catch (error) {
-    database.exec('ROLLBACK');
-    throw error;
-  }
-}
-
-transaction(() => {
-  if (database.prepare('PRAGMA user_version').get().user_version !== 0) return;
-  database.exec(`
-    CREATE TABLE notes (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      topic_id TEXT NOT NULL,
-      title TEXT NOT NULL,
-      body TEXT NOT NULL,
-      version INTEGER NOT NULL DEFAULT 1
-    );
-    CREATE TABLE note_operations (
-      operation_key TEXT PRIMARY KEY,
-      fingerprint TEXT NOT NULL,
-      status INTEGER NOT NULL,
-      result TEXT
-    );
-  `);
-  const seed = JSON.parse(readFileSync(join(__dirname, 'notes.json'), 'utf8'));
-  const insert = database.prepare('INSERT INTO notes (id, topic_id, title, body) VALUES (?, ?, ?, ?)');
-  for (const note of seed) insert.run(note.id, note.topicId, note.title, note.body);
-  database.exec('PRAGMA user_version = 1');
-});
-
-const selectNote = 'SELECT id, topic_id AS topicId, title, body, version FROM notes';
-const allNotes = database.prepare(`${selectNote} ORDER BY title COLLATE NOCASE, id`);
-const findNote = database.prepare(`${selectNote} WHERE id = ?`);
-const insertNote = database.prepare('INSERT INTO notes (id, topic_id, title, body) VALUES (?, ?, ?, ?)');
-const updateNote = database.prepare('UPDATE notes SET topic_id = ?, title = ?, body = ?, version = version + 1 WHERE id = ?');
-const removeNote = database.prepare('DELETE FROM notes WHERE id = ?');
-const findOperation = database.prepare('SELECT fingerprint, status, result FROM note_operations WHERE operation_key = ?');
-const saveOperation = database.prepare('INSERT INTO note_operations (operation_key, fingerprint, status, result) VALUES (?, ?, ?, ?)');
+const noteFields = ['topicId', 'title', 'body'];
 
 class ApiError extends Error {
   constructor(status, message) {
@@ -66,29 +21,43 @@ class ApiError extends Error {
   }
 }
 
+function endpoint(work) {
+  return (request, response, next) => Promise.resolve(work(request, response)).catch(next);
+}
+
+function currentUser(request) {
+  const uid = request.params.uid;
+  const token = (request.get('Authorization') ?? '').match(/^Bearer\s+([^\s]+)$/i)?.[1];
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !token) {
+    throw new ApiError(401, 'Sign in to access these notes.');
+  }
+  return { uid, token };
+}
+
 function positiveId(value) {
-  if (!Number.isSafeInteger(value) || value < 1) {
+  if (!Number.isSafeInteger(value) || value < 1 || value > 2 ** 52) {
     throw new ApiError(400, 'Use a positive integer note ID.');
   }
   return value;
 }
 
-function validatedNote(body, existing) {
+function validateNote(body, id) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new ApiError(400, 'Send a JSON object with the note fields.');
   }
+  const expected = id == null ? [...noteFields, 'id'] : noteFields;
   const keys = Object.keys(body);
-  const allowed = existing ? fields : [...fields, 'id'];
-  if (keys.length === 0 || keys.some((key) => !allowed.includes(key))) {
-    throw new ApiError(400, 'Use topicId, title and body for note data.');
+  if (keys.length !== expected.length || keys.some((key) => !expected.includes(key))) {
+    throw new ApiError(400, 'Use topicId, title, body and a numeric id when creating a note.');
   }
-  const note = { ...existing, ...body };
-  if (!topics.has(note.topicId)) throw new ApiError(400, 'Choose a topic from the course.');
+  if (id == null) id = positiveId(body.id);
+  if (typeof body.topicId !== 'string' || !topics.has(body.topicId)) {
+    throw new ApiError(400, 'Choose a valid course topic.');
+  }
+  const note = { id, topicId: body.topicId };
   for (const [field, limit] of [['title', 90], ['body', 3000]]) {
-    if (typeof note[field] !== 'string') {
-      throw new ApiError(400, `Enter a note ${field}.`);
-    }
-    note[field] = note[field].trim();
+    if (typeof body[field] !== 'string') throw new ApiError(400, `Enter a note ${field}.`);
+    note[field] = body[field].trim();
     if (!note[field] || Array.from(segmenter.segment(note[field])).length > limit) {
       throw new ApiError(400, `The note ${field} must be between 1 and ${limit} characters.`);
     }
@@ -96,73 +65,147 @@ function validatedNote(body, existing) {
   return note;
 }
 
-function existingNote(request) {
-  const id = positiveId(Number(request.params.id));
-  const note = findNote.get(id);
-  if (!note) throw new ApiError(404, 'This note no longer exists.');
-  const expected = request.get('If-Match');
-  if (expected != null && expected !== `"${note.version}"`) {
-    throw new ApiError(412, 'This note changed on the server.');
+async function firebaseRequest(uid, id, token, method = 'GET', data, etag) {
+  const path = `/users/${encodeURIComponent(uid)}/notes${id == null ? '' : `/${id}`}.json`;
+  const url = new URL(path, `${databaseUrl}/`);
+  url.searchParams.set('auth', token);
+  const headers = { Accept: 'application/json' };
+  if (method === 'GET') headers['X-Firebase-ETag'] = 'true';
+  if (etag) headers['If-Match'] = etag;
+  if (data !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
+  let response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers,
+      body: data === undefined ? undefined : JSON.stringify(data),
+    });
+  } catch (_) {
+    throw new ApiError(502, 'Could not reach Firebase. Check the laptop internet connection.');
   }
-  return note;
+  const text = await response.text();
+  let value = null;
+  if (text && text !== 'null') {
+    try { value = JSON.parse(text); } catch (_) {
+      throw new ApiError(502, 'Firebase returned an invalid response.');
+    }
+  }
+  return { status: response.status, value, etag: response.headers.get('etag') };
 }
 
-function writeNote(request, response, work) {
+function checkFirebase(result) {
+  if (result.status === 401 || result.status === 403) {
+    throw new ApiError(403, 'Firebase denied access. Check your sign-in and database rules.');
+  }
+  if (result.status >= 500) throw new ApiError(502, 'Firebase could not complete the request.');
+  if (result.status !== 200) throw new ApiError(502, `Firebase returned HTTP ${result.status}.`);
+}
+
+function operationKey(request) {
   const key = request.get('Idempotency-Key');
-  if (key != null && !/^[a-zA-Z0-9_-]{1,80}$/.test(key)) {
-    throw new ApiError(400, 'Invalid Idempotency-Key.');
+  if (!key || !/^[0-9a-f]{32}$/.test(key)) {
+    throw new ApiError(400, 'A valid Idempotency-Key is required.');
   }
-  const fingerprint = key && createHash('sha256').update(JSON.stringify([
-    request.method, request.path, request.get('If-Match'), request.body,
-  ])).digest('hex');
-  const result = transaction(() => {
-    const previous = key && findOperation.get(key);
-    if (previous) {
-      if (previous.fingerprint !== fingerprint) {
-        throw new ApiError(409, 'That operation key was already used for a different change.');
-      }
-      return { status: previous.status, note: JSON.parse(previous.result) };
-    }
-    const fresh = work();
-    if (key) saveOperation.run(key, fingerprint, fresh.status, JSON.stringify(fresh.note ?? null));
-    return fresh;
-  });
-  if (result.note) {
-    if (result.status === 201) response.location(`/notes/${result.note.id}`);
-    return response.status(result.status).json(result.note);
-  }
-  return response.status(result.status).end();
+  return key;
+}
+
+function etagFor(snapshot) {
+  if (!snapshot.etag) throw new ApiError(502, 'Firebase did not provide a record version.');
+  return snapshot.etag;
+}
+
+function sendNote(response, status, note) {
+  if (status === 201) response.location(`/notes/${note.id}`);
+  return response.status(status).json(note);
 }
 
 app.use(express.json({ limit: '48kb' }));
-app.use('/notes', (_request, response, next) => {
+app.get('/health', (_request, response) => response.json({ status: 'ok', service: 'Firebase Notes REST API' }));
+app.use('/users/:uid/notes', (_request, response, next) => {
   response.set('Cache-Control', 'no-store');
   next();
 });
 
-app.get('/notes', (_request, response) => response.json(allNotes.all()));
-
-app.get('/notes/:id', (request, response) => response.json(existingNote(request)));
-
-app.post('/notes', (request, response) => writeNote(request, response, () => {
-  const note = validatedNote(request.body);
-  const id = note.id === undefined ? null : positiveId(note.id);
-  if (id !== null && id > 2 ** 52) throw new ApiError(400, 'The supplied note ID is too large.');
-  if (id !== null && findNote.get(id)) throw new ApiError(409, 'A note with this ID already exists.');
-  const { lastInsertRowid } = insertNote.run(id, note.topicId, note.title, note.body);
-  return { status: 201, note: findNote.get(lastInsertRowid) };
+app.get('/users/:uid/notes', endpoint(async (request, response) => {
+  const { uid, token } = currentUser(request);
+  const result = await firebaseRequest(uid, null, token);
+  checkFirebase(result);
+  return response.json(result.value ?? {});
 }));
 
-app.patch('/notes/:id', (request, response) => writeNote(request, response, () => {
-  const current = existingNote(request);
-  const note = validatedNote(request.body, current);
-  updateNote.run(note.topicId, note.title, note.body, current.id);
-  return { status: 200, note: findNote.get(current.id) };
+app.get('/users/:uid/notes/:id', endpoint(async (request, response) => {
+  const { uid, token } = currentUser(request);
+  const result = await firebaseRequest(uid, positiveId(Number(request.params.id)), token);
+  checkFirebase(result);
+  if (result.value == null) throw new ApiError(404, 'This note no longer exists.');
+  return response.json(result.value);
 }));
 
-app.delete('/notes/:id', (request, response) => writeNote(request, response, () => {
-  removeNote.run(existingNote(request).id);
-  return { status: 204 };
+app.post('/users/:uid/notes', endpoint(async (request, response) => {
+  const { uid, token } = currentUser(request);
+  const key = operationKey(request);
+  const note = validateNote(request.body);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = await firebaseRequest(uid, note.id, token);
+    checkFirebase(current);
+    if (current.value?.lastOperation === key) return sendNote(response, 201, current.value);
+    if (current.value != null) throw new ApiError(409, 'A note with this ID already exists.');
+    const saved = { ...note, version: 1, lastOperation: key };
+    const result = await firebaseRequest(uid, note.id, token, 'PUT', saved, etagFor(current));
+    if (result.status === 412) continue;
+    checkFirebase(result);
+    return sendNote(response, 201, saved);
+  }
+  throw new ApiError(412, 'The note changed while it was being saved. Try again.');
+}));
+
+app.patch('/users/:uid/notes/:id', endpoint(async (request, response) => {
+  const { uid, token } = currentUser(request);
+  const id = positiveId(Number(request.params.id));
+  const key = operationKey(request);
+  const expected = request.get('If-Match');
+  if (!/^"[1-9][0-9]*"$/.test(expected ?? '')) {
+    throw new ApiError(400, 'Include the note version in If-Match.');
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = await firebaseRequest(uid, id, token);
+    checkFirebase(current);
+    if (current.value == null) throw new ApiError(404, 'This note no longer exists.');
+    if (current.value.lastOperation === key) return sendNote(response, 200, current.value);
+    if (expected !== `"${current.value.version}"`) {
+      throw new ApiError(412, 'This note changed on the server. Refresh and try again.');
+    }
+    const fields = validateNote(request.body, id);
+    const saved = { ...fields, version: current.value.version + 1, lastOperation: key };
+    const result = await firebaseRequest(uid, id, token, 'PUT', saved, etagFor(current));
+    if (result.status === 412) continue;
+    checkFirebase(result);
+    return sendNote(response, 200, saved);
+  }
+  throw new ApiError(412, 'The note changed while it was being updated. Refresh and try again.');
+}));
+
+app.delete('/users/:uid/notes/:id', endpoint(async (request, response) => {
+  const { uid, token } = currentUser(request);
+  const id = positiveId(Number(request.params.id));
+  operationKey(request);
+  const expected = request.get('If-Match');
+  if (!/^"[1-9][0-9]*"$/.test(expected ?? '')) {
+    throw new ApiError(400, 'Include the note version in If-Match.');
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = await firebaseRequest(uid, id, token);
+    checkFirebase(current);
+    if (current.value == null) return response.status(204).end();
+    if (expected !== `"${current.value.version}"`) {
+      throw new ApiError(412, 'This note changed on the server. Refresh and try again.');
+    }
+    const result = await firebaseRequest(uid, id, token, 'DELETE', undefined, etagFor(current));
+    if (result.status === 412) continue;
+    if (result.status === 200) return response.status(204).end();
+    checkFirebase(result);
+  }
+  throw new ApiError(412, 'The note changed while it was being deleted. Try again.');
 }));
 
 app.use((error, _request, response, _next) => {
@@ -173,18 +216,34 @@ app.use((error, _request, response, _next) => {
   if (error.type === 'entity.too.large') {
     return response.status(413).json({ error: 'The note is too large.' });
   }
-  console.error('Notes API request failed:', error.message);
+  console.error('Notes API request failed.');
   return response.status(500).json({ error: 'Could not complete the notes request.' });
 });
 
-const server = app.listen(port, '127.0.0.1', (error) => {
-  if (error) {
-    console.error(error.code === 'EADDRINUSE'
-      ? `Port ${port} is already in use. Stop the existing server before starting another one.`
-      : `Could not start the Notes API: ${error.message}`);
-    database.close();
-    process.exitCode = 1;
-    return;
-  }
-  console.log(`Notes API listening at http://127.0.0.1:${server.address().port}/notes`);
+let pfx;
+try {
+  pfx = readFileSync(join(__dirname, 'certs/server.pfx'));
+  if (!process.env.NOTES_API_PFX_PASSWORD) throw new Error('Missing password.');
+} catch (_) {
+  console.error('HTTPS certificate not found. Run PowerShell: .\\setup-tls.ps1');
+  process.exit(1);
+}
+
+const server = https.createServer({ pfx, passphrase: process.env.NOTES_API_PFX_PASSWORD }, app);
+server.listen(port, '0.0.0.0', () => {
+  const publicCert = readFileSync(join(__dirname, '../assets/notes_api_certificate.pem'), 'utf8');
+  const certificateDer = Buffer.from(
+    publicCert.replace(/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----|\s/g, ''),
+    'base64',
+  );
+  const fingerprint = createHash('sha256').update(certificateDer).digest('hex');
+  console.log(`Firebase Notes REST API listening securely on port ${server.address().port}.`);
+  console.log(`Certificate pin: ${fingerprint}`);
+  console.log('On a phone, set Profile > Notes API server IP to the laptop IPv4 address.');
+});
+server.on('error', (error) => {
+  console.error(error.code === 'EADDRINUSE'
+    ? `Port ${port} is already in use. Stop the existing server before starting another one.`
+    : `Could not start the Notes API: ${error.message}`);
+  process.exitCode = 1;
 });

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../data/firebase_app_config.dart';
-import '../data/firebase_notes_api.dart';
+import '../data/firebase_rest_notes_api.dart';
 import '../data/notes_api.dart';
 import '../data/study_store.dart';
 import '../models/quiz_attempt.dart';
@@ -20,12 +20,15 @@ class StudyController extends ChangeNotifier {
           : StudyStore.forAccount(
               projectId: FirebaseAppConfig.projectId,
               userId: userId,
-            );
-
+            ) {
+    if (_notesApi case final FirebaseRestNotesApi api) {
+      api.loadServerAddress = () => _store.noteSetting('notes_api_host');
+    }
+  }
   static const questionsPerTopic = 10;
 
   static NotesSource _createNotesSource(String? userId) {
-    if (userId != null) return FirebaseNotesApi(userId: userId);
+    if (userId != null) return FirebaseRestNotesApi(userId: userId);
     if (FirebaseAppConfig.isConfigured) {
       throw StateError('An account is required for Firebase notes.');
     }
@@ -172,6 +175,21 @@ class StudyController extends ChangeNotifier {
     _quizCompleted.add(topic.id);
     _refresh();
     return attempt;
+  }
+
+  Future<String> notesApiServerAddress() async =>
+      await _store.noteSetting('notes_api_host') ??
+      FirebaseRestNotesApi.defaultServerAddress;
+
+  Future<void> saveNotesApiServerAddress(String address) async {
+    final host = address.trim();
+    if (!FirebaseRestNotesApi.isValidServerAddress(host)) {
+      throw const FormatException(
+        'Enter a valid IP address or host name without the port.',
+      );
+    }
+    await _store.saveNoteSetting('notes_api_host', host);
+    await refreshOnlineNotes();
   }
 
   Future<void> refreshOnlineNotes() => _updateOnlineNotes();

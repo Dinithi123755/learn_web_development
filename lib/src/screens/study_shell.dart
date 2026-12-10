@@ -49,82 +49,122 @@ class _StudyShellState extends State<StudyShell> {
     });
   }
 
-  void _showProfile() {
+  Future<void> _showProfile() async {
     final user = widget.authService?.auth.currentUser;
     if (user == null) return;
+    final study = context.read<StudyController>();
+    final addressController = TextEditingController(
+      text: await study.notesApiServerAddress(),
+    );
+    if (!mounted) {
+      addressController.dispose();
+      return;
+    }
 
     final displayName = user.displayName?.trim();
-    showDialog<void>(
+    await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Profile'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Column(
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    child: Text(
-                      displayName == null || displayName.isEmpty
-                          ? 'L'
-                          : displayName.substring(0, 1).toUpperCase(),
-                      style: const TextStyle(fontSize: 22),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      child: Text(
+                        displayName == null || displayName.isEmpty
+                            ? 'L'
+                            : displayName.substring(0, 1).toUpperCase(),
+                        style: const TextStyle(fontSize: 22),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    displayName == null || displayName.isEmpty
-                        ? 'Learner'
-                        : displayName,
-                    style: Theme.of(context).textTheme.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  Text(
-                    user.email ?? 'No email address',
-                    textAlign: TextAlign.center,
+                    const SizedBox(height: 8),
+                    Text(
+                      displayName == null || displayName.isEmpty
+                          ? 'Learner'
+                          : displayName,
+                      style: Theme.of(context).textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    Text(
+                      user.email ?? 'No email address',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 28),
+              TextField(
+                controller: addressController,
+                decoration: const InputDecoration(
+                  labelText: 'Notes API server IP',
+                  hintText: '192.168.43.120',
+                  helperText: 'Phone: use the laptop IPv4. Emulator: use 10.0.2.2. Port 3000 is added automatically.',
+                  prefixIcon: Icon(Icons.router_outlined),
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.url,
+                textInputAction: TextInputAction.done,
+              ),
+              const SizedBox(height: 8),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                leading: const Icon(Icons.badge_outlined),
+                title: const Text('Firebase user ID'),
+                subtitle: const Text('Tap to view or copy'),
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SelectableText(
+                          user.uid,
+                          style: const TextStyle(fontFamily: 'monospace'),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Copy Firebase user ID',
+                        onPressed: () => _copyUserId(user.uid),
+                        icon: const Icon(Icons.copy_outlined),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ),
-            const Divider(height: 28),
-            const Text(
-              'Firebase user ID',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: SelectableText(
-                    user.uid,
-                    style: const TextStyle(fontFamily: 'monospace'),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Copy Firebase user ID',
-                  onPressed: () => _copyUserId(user.uid),
-                  icon: const Icon(Icons.copy_outlined),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Realtime Database path: users/${user.uid}/notes',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
-          FilledButton(
+          TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
+            child: const Text('Cancel'),
+          ),
+          FilledButton.icon(
+            onPressed: () async {
+              try {
+                await study.saveNotesApiServerAddress(addressController.text);
+                if (!mounted || !dialogContext.mounted) return;
+                Navigator.pop(dialogContext);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Notes API server IP saved.')),
+                );
+              } on FormatException catch (error) {
+                if (!dialogContext.mounted) return;
+                ScaffoldMessenger.of(dialogContext)
+                    .showSnackBar(SnackBar(content: Text(error.message)));
+              }
+            },
+            icon: const Icon(Icons.save_outlined),
+            label: const Text('Save'),
           ),
         ],
       ),
     );
+    addressController.dispose();
   }
 
   Future<void> _copyUserId(String uid) async {
