@@ -5,6 +5,8 @@ const { join } = require('node:path');
 const { createHash } = require('node:crypto');
 
 const app = express();
+// Use a smaller TLS handshake for Firebase on mobile hotspot connections.
+const firebaseAgent = new https.Agent({ keepAlive: true, ecdhCurve: 'X25519:P-256' });
 const port = Number(process.env.PORT ?? 3000);
 const databaseUrl = (process.env.FIREBASE_DATABASE_URL
   ?? 'https://web-development-app-3dc38-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/+$/, '');
@@ -72,25 +74,46 @@ async function firebaseRequest(uid, id, token, method = 'GET', data, etag) {
   const headers = { Accept: 'application/json' };
   if (method === 'GET') headers['X-Firebase-ETag'] = 'true';
   if (etag) headers['If-Match'] = etag;
-  if (data !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
+  const body = data === undefined ? undefined : JSON.stringify(data);
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json; charset=utf-8';
+    headers['Content-Length'] = Buffer.byteLength(body);
+  }
   let response;
   try {
-    response = await fetch(url, {
-      method,
-      headers,
-      body: data === undefined ? undefined : JSON.stringify(data),
-    });
+    response = await requestFirebase(url, method, headers, body);
   } catch (_) {
     throw new ApiError(502, 'Could not reach Firebase. Check the laptop internet connection.');
   }
-  const text = await response.text();
+  const { text } = response;
   let value = null;
   if (text && text !== 'null') {
     try { value = JSON.parse(text); } catch (_) {
       throw new ApiError(502, 'Firebase returned an invalid response.');
     }
   }
-  return { status: response.status, value, etag: response.headers.get('etag') };
+  return { status: response.status, value, etag: response.etag };
+}
+
+function requestFirebase(url, method, headers, body) {
+  return new Promise((resolve, reject) => {
+    const request = https.request(url, {
+      method,
+      headers,
+      agent: firebaseAgent,
+      signal: AbortSignal.timeout(6500),
+    }, (response) => {
+      let text = '';
+      response.setEncoding('utf8');
+      response.on('data', (chunk) => { text += chunk; });
+      response.on('error', reject);
+      response.on('end', () => {
+        resolve({ status: response.statusCode, etag: response.headers.etag, text });
+      });
+    });
+    request.on('error', reject);
+    request.end(body);
+  });
 }
 
 function checkFirebase(result) {
