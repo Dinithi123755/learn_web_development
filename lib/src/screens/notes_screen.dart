@@ -3,7 +3,11 @@ part of 'study_shell.dart';
 class _NotesScreen extends StatelessWidget {
   const _NotesScreen();
 
-  Future<void> _edit(BuildContext context, [StudyNote? note]) async {
+  Future<void> _edit(
+    BuildContext context, {
+    StudyNote? note,
+    bool online = true,
+  }) async {
     final study = context.read<StudyController>();
     final draft = await showDialog<_NoteDraft>(
       context: context,
@@ -11,7 +15,8 @@ class _NotesScreen extends StatelessWidget {
     );
     if (draft == null || !context.mounted) return;
     try {
-      await study.saveNote(
+      final save = online ? study.saveOnlineNote : study.saveNote;
+      await save(
         id: note?.id,
         topicId: draft.topicId,
         title: draft.title,
@@ -22,7 +27,11 @@ class _NotesScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _delete(BuildContext context, StudyNote note) async {
+  Future<void> _delete(
+    BuildContext context,
+    StudyNote note, {
+    required bool online,
+  }) async {
     final study = context.read<StudyController>();
     final confirmed = await showDialog<bool>(
       context: context,
@@ -43,7 +52,8 @@ class _NotesScreen extends StatelessWidget {
     );
     if (confirmed != true || !context.mounted) return;
     try {
-      await study.deleteNote(note.id);
+      final delete = online ? study.deleteOnlineNote : study.deleteNote;
+      await delete(note.id);
     } catch (_) {
       if (context.mounted) _showSaveError(context);
     }
@@ -58,54 +68,118 @@ class _NotesScreen extends StatelessWidget {
       children: [
         const _Heading(
           'My Notes',
-          'Save notes with a topic and review them offline.',
+          'Create and edit notes offline. Refresh to sync once connected.',
         ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Online notes',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Refresh online notes',
+              onPressed: study.onlineNotesLoading
+                  ? null
+                  : study.refreshOnlineNotes,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        if (study.onlineNotesLoading)
+          const LinearProgressIndicator()
+        else if (study.onlineNotesError case final String message)
+          Text(
+            message,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          )
+        else if (study.onlineNotes.isEmpty && study.pendingOnlineChanges == 0)
+          const Text('No online notes yet.'),
+        if (study.pendingOnlineChanges > 0)
+          Text('Pending changes: ${study.pendingOnlineChanges}'),
+        if (study.onlineNotesNotice case final String notice) Text(notice),
+        const SizedBox(height: 8),
         FilledButton.icon(
-          onPressed: () => _edit(context),
+          onPressed: study.onlineNotesLoading ? null : () => _edit(context),
           icon: const Icon(Icons.add),
           label: const Text('Add note'),
         ),
-        const SizedBox(height: 12),
-        if (study.notes.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 26),
-            child: Center(child: Text('Your saved notes will appear here.')),
+        for (final note in study.onlineNotes)
+          _NoteCard(
+            note: note,
+            topicTitle: titles[note.topicId] ?? note.topicId,
+            actions: [
+              TextButton(
+                onPressed: study.onlineNotesLoading
+                    ? null
+                    : () => _edit(context, note: note),
+                child: const Text('Edit'),
+              ),
+              TextButton(
+                onPressed: study.onlineNotesLoading
+                    ? null
+                    : () => _delete(context, note, online: true),
+                child: const Text('Delete'),
+              ),
+            ],
           ),
+        if (study.notes.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          Text(
+            'On this device',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ],
         for (final note in study.notes)
-          Card(
-            child: ExpansionTile(
-              title: Text(note.title),
-              subtitle: Text(titles[note.topicId] ?? note.topicId),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 7,
-                  ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: SelectableText(note.body),
-                  ),
-                ),
-                OverflowBar(
-                  alignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => _edit(context, note),
-                      child: const Text('Edit'),
-                    ),
-                    TextButton(
-                      onPressed: () => _delete(context, note),
-                      child: const Text('Delete'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          _NoteCard(
+            note: note,
+            topicTitle: titles[note.topicId] ?? note.topicId,
+            actions: [
+              TextButton(
+                onPressed: () => _edit(context, note: note, online: false),
+                child: const Text('Edit'),
+              ),
+              TextButton(
+                onPressed: () => _delete(context, note, online: false),
+                child: const Text('Delete'),
+              ),
+            ],
           ),
       ],
     );
   }
+}
+
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({
+    required this.note,
+    required this.topicTitle,
+    this.actions = const [],
+  });
+
+  final StudyNote note;
+  final String topicTitle;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: ExpansionTile(
+      title: Text(note.title),
+      subtitle: Text(topicTitle),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SelectableText(note.body),
+          ),
+        ),
+        if (actions.isNotEmpty)
+          OverflowBar(alignment: MainAxisAlignment.end, children: actions),
+      ],
+    ),
+  );
 }
 
 class _NoteDraft {

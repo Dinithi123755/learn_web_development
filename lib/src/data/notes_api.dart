@@ -1,0 +1,124 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import '../models/note_change.dart';
+import '../models/study_note.dart';
+
+class NotesApi {
+  NotesApi({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+
+  Uri get _endpoint {
+    const configuredUrl = String.fromEnvironment('NOTES_API_URL');
+    if (configuredUrl.isNotEmpty) return Uri.parse(configuredUrl);
+    final host = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? '10.0.2.2'
+        : '127.0.0.1';
+    return Uri.http('$host:3000', '/notes');
+  }
+
+  Future<List<StudyNote>> fetchNotes() async {
+    final response = await _send(http.Request('GET', _endpoint), 200);
+    try {
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (data is! List) throw const FormatException('Expected a notes list.');
+      return [for (final item in data) _parseNote(item)];
+    } on FormatException {
+      throw const NotesApiException(
+        'The notes server sent an invalid response.',
+      );
+    }
+  }
+
+  Future<void> sendChange(NoteChange change) async {
+    final (method, status) = switch (change.operation) {
+      NoteOperation.create => ('POST', 201),
+      NoteOperation.update => ('PATCH', 200),
+      NoteOperation.delete => ('DELETE', 204),
+    };
+    final endpoint = _endpoint;
+    final uri = change.operation == NoteOperation.create
+        ? endpoint
+        : endpoint.replace(
+            path:
+                '${endpoint.path.replaceFirst(RegExp(r'/$'), '')}/${change.note.id}',
+          );
+    final request = http.Request(method, uri);
+    request.headers['Idempotency-Key'] = change.key;
+    if (change.expectedVersion case final int version) {
+      request.headers['If-Match'] = '"$version"';
+    }
+    if (change.operation != NoteOperation.delete) {
+      final fields = change.note.toJson();
+      if (change.operation == NoteOperation.update) fields.remove('id');
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(fields);
+    }
+    final response = await _send(request, status);
+    if (change.operation == NoteOperation.delete) return;
+    try {
+      final saved = _parseNote(jsonDecode(utf8.decode(response.bodyBytes)));
+      if (saved.id != change.note.id || saved.version != change.note.version) {
+        throw const FormatException('Unexpected note ID or version.');
+      }
+    } on FormatException {
+      throw const NotesApiException(
+        'The notes server sent an invalid response.',
+      );
+    }
+  }
+
+  Future<http.Response> _send(http.Request request, int expectedStatus) async {
+    request.headers['Accept'] = 'application/json';
+    final http.Response response;
+    try {
+      response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      throw const NotesApiException(
+        'The notes server took too long to respond.',
+      );
+    } on http.ClientException {
+      throw const NotesApiException('Could not reach the notes server.');
+    }
+
+    if (response.statusCode == expectedStatus) return response;
+    final error = _serverError(response);
+    throw NotesApiException(
+      error ?? 'The notes server returned HTTP ${response.statusCode}.',
+      rejected:
+          error != null &&
+          const {400, 404, 409, 412, 413, 422}.contains(response.statusCode),
+    );
+  }
+
+  String? _serverError(http.Response response) {
+    try {
+      final data = jsonDecode(utf8.decode(response.bodyBytes));
+      if (data case {'error': final String message}) return message;
+    } on FormatException {
+      return null;
+    }
+    return null;
+  }
+
+  StudyNote _parseNote(Object? item) {
+    if (item is Map<String, Object?>) return StudyNote.fromJson(item);
+    throw const FormatException('Expected a note object.');
+  }
+
+  void close() => _client.close();
+}
+
+class NotesApiException implements Exception {
+  const NotesApiException(this.message, {this.rejected = false});
+
+  final String message;
+  final bool rejected;
+}

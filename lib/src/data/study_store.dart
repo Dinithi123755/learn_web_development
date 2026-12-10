@@ -1,15 +1,19 @@
+import 'dart:math';
+
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
+import '../models/note_change.dart';
 import '../models/quiz_attempt.dart';
 import '../models/study_note.dart';
 
 class StudyStore {
   late final Future<Database> _database = _open();
+  final _random = Random.secure();
 
   Future<Database> _open() async => openDatabase(
     path.join(await getDatabasesPath(), 'learn_web_development.db'),
-    version: 1,
+    version: 2,
     onCreate: (db, version) async {
       await db.execute('''
         CREATE TABLE completions (
@@ -35,8 +39,37 @@ class StudyStore {
           updated_at TEXT NOT NULL
         )
       ''');
+      await _createOnlineNotesTables(db);
+    },
+    onUpgrade: (db, oldVersion, _) async {
+      if (oldVersion < 2) await _createOnlineNotesTables(db);
     },
   );
+
+  Future<void> _createOnlineNotesTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE online_notes (
+        id INTEGER PRIMARY KEY,
+        topic_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        version INTEGER NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE note_changes (
+        sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+        operation_key TEXT NOT NULL UNIQUE,
+        operation TEXT NOT NULL,
+        id INTEGER NOT NULL,
+        topic_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        version INTEGER NOT NULL,
+        expected_version INTEGER
+      )
+    ''');
+  }
 
   String get _timestamp => DateTime.now().toUtc().toIso8601String();
 
@@ -99,5 +132,151 @@ class StudyStore {
   Future<void> deleteNote(int id) async {
     final db = await _database;
     await db.delete('notes', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<StudyNote>> onlineNotes() async {
+    final db = await _database;
+    final rows = await db.query(
+      'online_notes',
+      orderBy: 'title COLLATE NOCASE, id',
+    );
+    return rows.map(StudyNote.fromRow).toList();
+  }
+
+  Future<List<NoteChange>> pendingNoteChanges() async {
+    final db = await _database;
+    final rows = await db.query('note_changes', orderBy: 'sequence');
+    return rows.map(NoteChange.fromRow).toList();
+  }
+
+  Future<int> pendingNoteCount() async {
+    final db = await _database;
+    return Sqflite.firstIntValue(
+      await db.rawQuery('SELECT COUNT(*) FROM note_changes'),
+    )!;
+  }
+
+  Future<void> queueOnlineNote({
+    int? id,
+    required String topicId,
+    required String title,
+    required String body,
+  }) async {
+    final db = await _database;
+    await db.transaction((txn) async {
+      final current = id == null ? null : await _cachedOnlineNote(txn, id);
+      final note = StudyNote(
+        id: id ?? _newNoteId(),
+        topicId: topicId,
+        title: title,
+        body: body,
+        version: current == null ? 1 : current.version + 1,
+      );
+      if (current == null) {
+        await txn.insert('online_notes', note.toRow());
+      } else {
+        await txn.update(
+          'online_notes',
+          note.toRow(),
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      }
+      await _queueNoteChange(
+        txn,
+        note,
+        current == null ? NoteOperation.create : NoteOperation.update,
+        expectedVersion: current?.version,
+      );
+    });
+  }
+
+  Future<void> queueOnlineDelete(int id) async {
+    final db = await _database;
+    await db.transaction((txn) async {
+      final note = await _cachedOnlineNote(txn, id);
+      await txn.delete('online_notes', where: 'id = ?', whereArgs: [id]);
+      await _queueNoteChange(
+        txn,
+        note,
+        NoteOperation.delete,
+        expectedVersion: note.version,
+      );
+    });
+  }
+
+  Future<StudyNote> _cachedOnlineNote(DatabaseExecutor db, int id) async {
+    final rows = await db.query(
+      'online_notes',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (rows.isEmpty) throw StateError('This note no longer exists.');
+    return StudyNote.fromRow(rows.single);
+  }
+
+  // A stable, JavaScript-safe ID lets later offline edits refer to an unsent note.
+  int _newNoteId() =>
+      _random.nextInt(1 << 26) * (1 << 26) + _random.nextInt(1 << 26) + 1;
+
+  Future<void> _queueNoteChange(
+    DatabaseExecutor db,
+    StudyNote note,
+    NoteOperation operation, {
+    required int? expectedVersion,
+  }) async {
+    final key = [
+      for (var i = 0; i < 16; i++)
+        _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ].join();
+    await db.insert('note_changes', {
+      ...note.toRow(),
+      'operation': operation.name,
+      'operation_key': key,
+      'expected_version': expectedVersion,
+    });
+  }
+
+  Future<void> acknowledgeNoteChange(int sequence) async {
+    final db = await _database;
+    await db.delete(
+      'note_changes',
+      where: 'sequence = ?',
+      whereArgs: [sequence],
+    );
+  }
+
+  Future<void> keepConflictingNoteOnDevice(int id) async {
+    final db = await _database;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'note_changes',
+        where: 'id = ?',
+        whereArgs: [id],
+        orderBy: 'sequence DESC',
+        limit: 1,
+      );
+      final note = StudyNote.fromRow(rows.single);
+      await txn.insert('notes', {
+        'topic_id': note.topicId,
+        'title': note.title,
+        'body': note.body,
+        'updated_at': _timestamp,
+      });
+      await txn.delete('note_changes', where: 'id = ?', whereArgs: [id]);
+      await txn.delete('online_notes', where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
+  Future<void> replaceOnlineNotes(List<StudyNote> notes) async {
+    final db = await _database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      batch.delete('online_notes');
+      for (final note in notes) {
+        batch.insert('online_notes', note.toRow());
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

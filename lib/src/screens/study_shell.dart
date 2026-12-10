@@ -67,10 +67,13 @@ class _StudyShellState extends State<StudyShell> {
           ? null
           : NavigationBar(
               selectedIndex: _tab,
-              onDestinationSelected: (index) => setState(() {
-                _tab = index;
-                if (index == 2) _quizId = null;
-              }),
+              onDestinationSelected: (index) {
+                setState(() {
+                  _tab = index;
+                  if (index == 2) _quizId = null;
+                });
+                if (index == 3) study.refreshOnlineNotes();
+              },
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.route_outlined),
