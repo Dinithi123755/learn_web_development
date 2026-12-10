@@ -25,6 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   bool _googleBusy = false;
   String? _error;
+  String? _notice;
 
   @override
   void dispose() {
@@ -43,6 +44,52 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Future<void> _sendPasswordReset() async {
+    if (_busy) return;
+    final email = _email.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() {
+        _error = 'Enter a valid email address to reset your password.';
+        _notice = null;
+      });
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      await widget.authService.sendPasswordResetEmail(email: email);
+      if (!mounted) return;
+      setState(() => _notice = _passwordResetNotice(email));
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      if (error.code == 'user-not-found') {
+        setState(() => _notice = _passwordResetNotice(email));
+      } else {
+        setState(() => _error = switch (error.code) {
+          'invalid-email' => 'Enter a valid email address.',
+          'too-many-requests' => 'Too many attempts. Try again later.',
+          'network-request-failed' => 'Connect to the internet and try again.',
+          _ => 'Could not send a reset email. Please try again.',
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(
+        () => _error = 'Could not send a reset email. Please try again.',
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _passwordResetNotice(String email) =>
+      'If an account exists for $email, a password reset email has been sent.';
+
   Future<void> _runSignIn(
     Future<void> Function() signIn, {
     bool google = false,
@@ -53,6 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _busy = true;
       _googleBusy = google;
       _error = null;
+      _notice = null;
     });
     try {
       await signIn();
@@ -177,12 +225,28 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (!_busy) _signIn();
                         },
                       ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _busy ? null : _sendPasswordReset,
+                          child: const Text('Forgot password?'),
+                        ),
+                      ),
                       if (_error case final String error) ...[
                         const SizedBox(height: 12),
                         Text(
                           error,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
+                      if (_notice case final String notice) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          notice,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       ],

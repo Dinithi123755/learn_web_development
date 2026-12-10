@@ -43,6 +43,10 @@ class FirebaseAuthService {
     );
   }
 
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    await auth.sendPasswordResetEmail(email: email.trim());
+  }
+
   Future<void> signInWithGoogle() async {
     if (!supportsGoogleSignIn) {
       throw StateError('Google sign-in is not configured for this build.');
