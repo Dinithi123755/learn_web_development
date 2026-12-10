@@ -68,7 +68,7 @@ class _NotesScreen extends StatelessWidget {
       children: [
         const _Heading(
           'My Notes',
-          'Create and edit notes offline. Refresh to sync once connected.',
+          'Create and edit notes offline. Pending changes sync when connected.',
         ),
         Row(
           children: [

@@ -13,7 +13,7 @@ class StudyStore {
 
   Future<Database> _open() async => openDatabase(
     path.join(await getDatabasesPath(), 'learn_web_development.db'),
-    version: 2,
+    version: 3,
     onCreate: (db, version) async {
       await db.execute('''
         CREATE TABLE completions (
@@ -40,11 +40,48 @@ class StudyStore {
         )
       ''');
       await _createOnlineNotesTables(db);
+      await _createNotesSettings(db);
     },
     onUpgrade: (db, oldVersion, _) async {
       if (oldVersion < 2) await _createOnlineNotesTables(db);
+      if (oldVersion < 3) await _createNotesSettings(db);
     },
   );
+
+  Future<void> _createNotesSettings(Database db) => db.execute('''
+    CREATE TABLE note_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    )
+  ''');
+
+  Future<void> selectNotesSource(String source) async {
+    final db = await _database;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'note_settings',
+        where: 'key = ?',
+        whereArgs: ['source'],
+      );
+      final previous = rows.isEmpty ? 'local-rest' : rows.single['value'];
+      if (previous == source) return;
+
+      // Keep the last visible notes from the old backend as local copies.
+      await txn.rawInsert(
+        '''
+        INSERT INTO notes (topic_id, title, body, updated_at)
+        SELECT topic_id, title, body, ? FROM online_notes
+      ''',
+        [_timestamp],
+      );
+      await txn.delete('online_notes');
+      await txn.delete('note_changes');
+      await txn.insert('note_settings', {
+        'key': 'source',
+        'value': source,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    });
+  }
 
   Future<void> _createOnlineNotesTables(Database db) async {
     await db.execute('''

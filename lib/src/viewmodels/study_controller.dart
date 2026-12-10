@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../data/firebase_notes_api.dart';
 import '../data/notes_api.dart';
 import '../data/study_store.dart';
 import '../models/quiz_attempt.dart';
@@ -10,11 +12,14 @@ import '../models/study_note.dart';
 import '../models/topic.dart';
 
 class StudyController extends ChangeNotifier {
-  StudyController({NotesApi? notesApi}) : _notesApi = notesApi ?? NotesApi();
+  StudyController({NotesSource? notesApi})
+    : _notesApi =
+          notesApi ??
+          (FirebaseNotesApi.enabled ? FirebaseNotesApi() : NotesApi());
 
   static const questionsPerTopic = 10;
 
-  final NotesApi _notesApi;
+  final NotesSource _notesApi;
   final _store = StudyStore();
   List<Topic> _topics = [];
   Set<String> _completed = {};
@@ -30,6 +35,7 @@ class StudyController extends ChangeNotifier {
   String? _onlineNotesError;
   String? _onlineNotesNotice;
   int _pendingOnlineChanges = 0;
+  Timer? _notesRetry;
 
   List<Topic> get topics => List.unmodifiable(_topics);
   List<StudyNote> get notes => List.unmodifiable(_notes);
@@ -101,6 +107,7 @@ class StudyController extends ChangeNotifier {
               )
               .map((attempt) => attempt.topicId),
         );
+      await _store.selectNotesSource(_notesApi.storageKey);
       _notes = await _store.notes();
       await _loadOnlineNotes();
     } catch (error) {
@@ -109,6 +116,7 @@ class StudyController extends ChangeNotifier {
     } finally {
       loading = false;
       _refresh();
+      if (loadError == null) _retryPendingNotes();
     }
   }
 
@@ -182,6 +190,7 @@ class StudyController extends ChangeNotifier {
       return;
     }
     _onlineNotesLoading = true;
+    _notesRetry?.cancel();
     _onlineNotesError = null;
     _onlineNotesNotice = null;
     _refresh();
@@ -208,8 +217,18 @@ class StudyController extends ChangeNotifier {
       } finally {
         _onlineNotesLoading = false;
         _refresh();
+        _retryPendingNotes();
       }
     }
+  }
+
+  void _retryPendingNotes() {
+    _notesRetry?.cancel();
+    if (_disposed || _pendingOnlineChanges == 0) return;
+    _notesRetry = Timer(
+      const Duration(seconds: 8),
+      () => unawaited(refreshOnlineNotes()),
+    );
   }
 
   Future<void> _syncOnlineNotes() async {
@@ -256,6 +275,7 @@ class StudyController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _notesRetry?.cancel();
     _notesApi.close();
     super.dispose();
   }

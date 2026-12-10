@@ -7,10 +7,20 @@ import 'package:http/http.dart' as http;
 import '../models/note_change.dart';
 import '../models/study_note.dart';
 
-class NotesApi {
+abstract interface class NotesSource {
+  String get storageKey;
+  Future<List<StudyNote>> fetchNotes();
+  Future<void> sendChange(NoteChange change);
+  void close();
+}
+
+class NotesApi implements NotesSource {
   NotesApi({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
+
+  @override
+  String get storageKey => 'local-rest';
 
   Uri get _endpoint {
     const configuredUrl = String.fromEnvironment('NOTES_API_URL');
@@ -21,6 +31,7 @@ class NotesApi {
     return Uri.http('$host:3000', '/notes');
   }
 
+  @override
   Future<List<StudyNote>> fetchNotes() async {
     final response = await _send(http.Request('GET', _endpoint), 200);
     try {
@@ -34,6 +45,7 @@ class NotesApi {
     }
   }
 
+  @override
   Future<void> sendChange(NoteChange change) async {
     final (method, status) = switch (change.operation) {
       NoteOperation.create => ('POST', 201),
@@ -113,6 +125,7 @@ class NotesApi {
     throw const FormatException('Expected a note object.');
   }
 
+  @override
   void close() => _client.close();
 }
 
