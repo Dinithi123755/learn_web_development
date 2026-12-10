@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/quiz_attempt.dart';
 import '../models/study_note.dart';
 import '../models/topic.dart';
+import '../data/firebase_auth_service.dart';
 import '../viewmodels/study_controller.dart';
 
 part 'roadmap_screen.dart';
@@ -18,7 +19,9 @@ const _ink = Color(0xFF211A3D);
 const _mint = Color(0xFFCEF8E9);
 
 class StudyShell extends StatefulWidget {
-  const StudyShell({super.key});
+  const StudyShell({super.key, this.authService});
+
+  final FirebaseAuthService? authService;
 
   @override
   State<StudyShell> createState() => _StudyShellState();
@@ -26,6 +29,7 @@ class StudyShell extends StatefulWidget {
 
 class _StudyShellState extends State<StudyShell> {
   int _tab = 0;
+  bool _loggingOut = false;
   String? _lessonId;
   String? _quizId;
 
@@ -45,12 +49,171 @@ class _StudyShellState extends State<StudyShell> {
     });
   }
 
+  void _showProfile() {
+    final user = widget.authService?.auth.currentUser;
+    if (user == null) return;
+
+    final displayName = user.displayName?.trim();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Profile'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    child: Text(
+                      displayName == null || displayName.isEmpty
+                          ? 'L'
+                          : displayName.substring(0, 1).toUpperCase(),
+                      style: const TextStyle(fontSize: 22),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    displayName == null || displayName.isEmpty
+                        ? 'Learner'
+                        : displayName,
+                    style: Theme.of(context).textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  Text(
+                    user.email ?? 'No email address',
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 28),
+            const Text(
+              'Firebase user ID',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: SelectableText(
+                    user.uid,
+                    style: const TextStyle(fontFamily: 'monospace'),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Copy Firebase user ID',
+                  onPressed: () => _copyUserId(user.uid),
+                  icon: const Icon(Icons.copy_outlined),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Realtime Database path: users/${user.uid}/notes',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _copyUserId(String uid) async {
+    await Clipboard.setData(ClipboardData(text: uid));
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Firebase user ID copied.')));
+  }
+
+  Future<void> _logout() async {
+    final authService = widget.authService;
+    if (authService == null || _loggingOut) return;
+    final pending = context.read<StudyController>().pendingOnlineChanges;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Log out?'),
+        content: Text(
+          pending == 0
+              ? 'Your learning progress is saved on this device.'
+              : 'Pending notes will sync when you sign in again and reconnect.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Log out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _loggingOut = true);
+    try {
+      await authService.signOut();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not log out. Please try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _loggingOut = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final study = context.watch<StudyController>();
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 18,
+        actions: [
+          if (widget.authService != null)
+            PopupMenuButton<String>(
+              enabled: !_loggingOut,
+              tooltip: 'Account',
+              icon: const Icon(Icons.account_circle_outlined),
+              onSelected: (value) {
+                if (value == 'profile') _showProfile();
+                if (value == 'logout') _logout();
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem<String>(
+                  enabled: false,
+                  child: Text(
+                    widget.authService!.auth.currentUser?.email ?? 'Signed in',
+                  ),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'profile',
+                  child: Row(
+                    children: [
+                      Icon(Icons.person_outline),
+                      SizedBox(width: 12),
+                      Text('Profile'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'logout',
+                  child: Text('Log out'),
+                ),
+              ],
+            ),
+        ],
         title: Row(
           children: [
             ClipRRect(
