@@ -36,11 +36,14 @@ class _QuizList extends StatelessWidget {
 }
 
 String _status(StudyController study, Topic topic) {
-  if (!study.canOpenTopic(topic.id)) return 'Locked · Pass the previous quiz';
+  if (!study.canOpenTopic(topic.id)) {
+    return 'Locked · Complete the previous quiz';
+  }
   if (!study.canTakeQuiz(topic.id)) return 'Locked · Finish the lesson';
-  if (study.hasPassed(topic.id)) return 'Passed · 10/10';
   final attempt = study.latestAttempt(topic.id);
-  if (attempt != null) return 'Latest score: ${attempt.score}/${attempt.total}';
+  if (attempt != null) {
+    return 'Completed · Latest score: ${attempt.score}/${attempt.total}';
+  }
   return 'Ready · ${topic.questions.length} questions';
 }
 
@@ -101,9 +104,15 @@ class _QuizScreenState extends State<_QuizScreen> {
           label: const Text('All quizzes'),
         ),
       ),
-      _Heading(widget.topic.title, 'Score 10/10 to continue.'),
+      _Heading(
+        widget.topic.title,
+        _result == null
+            ? 'Answer all questions to unlock the next lesson.'
+            : 'Review your answers and explanations.',
+      ),
       if (_result case final QuizAttempt result) ..._feedback(result),
       for (var i = 0; i < widget.topic.questions.length; i++) _question(i),
+      if (_result != null) ..._resultActions(),
       const SizedBox(height: 12),
       if (_result == null)
         FilledButton(
@@ -115,48 +124,44 @@ class _QuizScreenState extends State<_QuizScreen> {
 
   List<Widget> _feedback(QuizAttempt result) {
     final next = widget.nextTopic;
-    final passed = result.isPerfect;
+    final perfect = result.isPerfect;
     return [
       Card(
-        color: passed ? _mint : const Color(0xFFFFF0D5),
+        color: perfect ? _mint : const Color(0xFFFFF0D5),
         child: ListTile(
           leading: Icon(
-            passed ? Icons.check_circle_outline : Icons.school_outlined,
+            perfect ? Icons.check_circle_outline : Icons.school_outlined,
           ),
           title: Text('Score: ${result.score}/${result.total}'),
           subtitle: Text(
-            passed
-                ? next == null
-                      ? 'You completed the learning roadmap.'
-                      : 'Next topic unlocked.'
-                : 'Review this lesson, then try the quiz again.',
+            next == null
+                ? 'Roadmap complete. Review the correct answers below.'
+                : 'Next lesson unlocked. Review the correct answers below.',
           ),
         ),
       ),
-      if (passed && next != null)
-        FilledButton(
-          onPressed: () => widget.onOpenLesson(next),
-          child: const Text('Next topic'),
-        ),
-      if (!passed) ...[
-        FilledButton(
-          onPressed: () => widget.onOpenLesson(widget.topic),
-          child: const Text('Review lesson'),
-        ),
-        OutlinedButton(
-          onPressed: () => setState(() {
-            _answers = List.filled(widget.topic.questions.length, null);
-            _result = null;
-          }),
-          child: const Text('Try again'),
-        ),
-      ],
-      const SizedBox(height: 12),
     ];
   }
 
+  List<Widget> _resultActions() => [
+    if (widget.nextTopic case final Topic next)
+      FilledButton(
+        onPressed: () => widget.onOpenLesson(next),
+        child: const Text('Next lesson'),
+      ),
+    OutlinedButton(
+      onPressed: () => setState(() {
+        _answers = List.filled(widget.topic.questions.length, null);
+        _result = null;
+      }),
+      child: const Text('Try quiz again'),
+    ),
+    const SizedBox(height: 12),
+  ];
+
   Widget _question(int index) {
     final question = widget.topic.questions[index];
+    final selectedAnswer = _answers[index];
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -184,6 +189,21 @@ class _QuizScreenState extends State<_QuizScreen> {
                     ? null
                     : () => setState(() => _answers[index] = option),
               ),
+            if (_result != null && selectedAnswer != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                selectedAnswer == question.answer
+                    ? 'Correct answer: ${question.options[question.answer]}'
+                    : 'Your answer: ${question.options[selectedAnswer]}\n'
+                          'Correct answer: ${question.options[question.answer]}',
+                style: TextStyle(
+                  color: selectedAnswer == question.answer
+                      ? const Color(0xFF17594A)
+                      : Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
             if (_result != null)
               Text(
                 question.explanation,

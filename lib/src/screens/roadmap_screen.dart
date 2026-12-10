@@ -46,12 +46,12 @@ class _Roadmap extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                '${study.passedCount} of ${topics.length} quizzes passed',
+                '${study.quizCompletedCount} of ${topics.length} quizzes completed',
                 style: const TextStyle(color: Colors.white),
               ),
               const SizedBox(height: 7),
               LinearProgressIndicator(
-                value: study.passedCount / topics.length,
+                value: study.quizCompletedCount / topics.length,
                 color: _mint,
                 backgroundColor: Colors.white24,
                 borderRadius: BorderRadius.circular(20),
@@ -73,13 +73,13 @@ class _Roadmap extends StatelessWidget {
         const SizedBox(height: 22),
         const _Heading(
           'All topics',
-          'Score 10/10 on each quiz to unlock the next topic.',
+          'Complete each quiz to unlock the next lesson.',
         ),
         for (var i = 0; i < topics.length; i++)
           _TopicProgressTile(
             topic: topics[i],
             number: i + 1,
-            passed: study.hasPassed(topics[i].id),
+            completed: study.hasCompletedQuiz(topics[i].id),
             onTap: study.canOpenTopic(topics[i].id)
                 ? () => onOpen(topics[i])
                 : null,
@@ -93,13 +93,13 @@ class _TopicProgressTile extends StatelessWidget {
   const _TopicProgressTile({
     required this.topic,
     required this.number,
-    required this.passed,
+    required this.completed,
     required this.onTap,
   });
 
   final Topic topic;
   final int number;
-  final bool passed;
+  final bool completed;
   final VoidCallback? onTap;
 
   @override
@@ -108,15 +108,17 @@ class _TopicProgressTile extends StatelessWidget {
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       leading: CircleAvatar(
-        backgroundColor: passed ? _mint : const Color(0xFFECE5FF),
-        foregroundColor: passed ? const Color(0xFF0C5943) : _violet,
-        child: passed ? const Icon(Icons.check) : Text('$number'),
+        backgroundColor: completed ? _mint : const Color(0xFFECE5FF),
+        foregroundColor: completed ? const Color(0xFF0C5943) : _violet,
+        child: completed ? const Icon(Icons.check) : Text('$number'),
       ),
       title: Text(
         topic.title,
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
-      subtitle: Text(onTap == null ? 'Pass the previous quiz' : topic.summary),
+      subtitle: Text(
+        onTap == null ? 'Complete the previous quiz' : topic.summary,
+      ),
       trailing: Icon(onTap == null ? Icons.lock_outline : Icons.chevron_right),
     ),
   );

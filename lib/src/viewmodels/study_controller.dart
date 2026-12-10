@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../data/firebase_app_config.dart';
 import '../data/firebase_notes_api.dart';
 import '../data/notes_api.dart';
 import '../data/study_store.dart';
@@ -12,19 +13,31 @@ import '../models/study_note.dart';
 import '../models/topic.dart';
 
 class StudyController extends ChangeNotifier {
-  StudyController({NotesSource? notesApi})
-    : _notesApi =
-          notesApi ??
-          (FirebaseNotesApi.enabled ? FirebaseNotesApi() : NotesApi());
+  StudyController({NotesSource? notesApi, String? userId})
+    : _notesApi = notesApi ?? _createNotesSource(userId),
+      _store = userId == null
+          ? StudyStore()
+          : StudyStore.forAccount(
+              projectId: FirebaseAppConfig.projectId,
+              userId: userId,
+            );
 
   static const questionsPerTopic = 10;
 
+  static NotesSource _createNotesSource(String? userId) {
+    if (userId != null) return FirebaseNotesApi(userId: userId);
+    if (FirebaseAppConfig.isConfigured) {
+      throw StateError('An account is required for Firebase notes.');
+    }
+    return NotesApi();
+  }
+
   final NotesSource _notesApi;
-  final _store = StudyStore();
+  final StudyStore _store;
   List<Topic> _topics = [];
   Set<String> _completed = {};
   List<QuizAttempt> _attempts = [];
-  final Set<String> _passed = {};
+  final Set<String> _quizCompleted = {};
   List<StudyNote> _notes = [];
   List<StudyNote> _onlineNotes = [];
   bool _disposed = false;
@@ -45,16 +58,17 @@ class StudyController extends ChangeNotifier {
   String? get onlineNotesNotice => _onlineNotesNotice;
   int get pendingOnlineChanges => _pendingOnlineChanges;
   List<QuizAttempt> get attempts => List.unmodifiable(_attempts);
-  int get passedCount => _topics.where((topic) => hasPassed(topic.id)).length;
+  int get quizCompletedCount =>
+      _topics.where((topic) => hasCompletedQuiz(topic.id)).length;
   int get attemptedCount =>
       _topics.where((topic) => latestAttempt(topic.id) != null).length;
 
   bool isComplete(String topicId) => _completed.contains(topicId);
-  bool hasPassed(String topicId) => _passed.contains(topicId);
+  bool hasCompletedQuiz(String topicId) => _quizCompleted.contains(topicId);
 
   Topic? get currentTopic {
     for (final topic in _topics) {
-      if (!hasPassed(topic.id)) return topic;
+      if (!hasCompletedQuiz(topic.id)) return topic;
     }
     return null;
   }
@@ -62,7 +76,7 @@ class StudyController extends ChangeNotifier {
   bool canOpenTopic(String topicId) {
     for (final topic in _topics) {
       if (topic.id == topicId) return true;
-      if (!hasPassed(topic.id)) return false;
+      if (!hasCompletedQuiz(topic.id)) return false;
     }
     return false;
   }
@@ -80,11 +94,13 @@ class StudyController extends ChangeNotifier {
   }
 
   Future<void> initialise() async {
+    if (_disposed) return;
     loading = true;
     loadError = null;
     _refresh();
     try {
       final raw = await rootBundle.loadString('assets/course.json');
+      if (_disposed) return;
       final data = jsonDecode(raw) as List<Object?>;
       _topics = data
           .map((item) => Topic.fromJson(item! as Map<String, Object?>))
@@ -96,23 +112,25 @@ class StudyController extends ChangeNotifier {
         throw const FormatException('Each topic must have ten questions.');
       }
       _completed = await _store.completions();
+      if (_disposed) return;
       _attempts = await _store.attempts();
-      _passed
+      if (_disposed) return;
+      _quizCompleted
         ..clear()
         ..addAll(
           _attempts
-              .where(
-                (attempt) =>
-                    attempt.total == questionsPerTopic && attempt.isPerfect,
-              )
+              .where((attempt) => attempt.total == questionsPerTopic)
               .map((attempt) => attempt.topicId),
         );
       await _store.selectNotesSource(_notesApi.storageKey);
+      if (_disposed) return;
       _notes = await _store.notes();
       await _loadOnlineNotes();
     } catch (error) {
       debugPrint('Could not open the learning library: $error');
-      loadError = 'Could not open the learning library. Please try again.';
+      loadError = error is StateError
+          ? error.message.toString()
+          : 'Could not open the learning library. Please try again.';
     } finally {
       loading = false;
       _refresh();
@@ -122,7 +140,7 @@ class StudyController extends ChangeNotifier {
 
   Future<void> complete(Topic topic) async {
     if (!canOpenTopic(topic.id)) {
-      throw StateError('Pass the earlier quizzes first.');
+      throw StateError('Complete the earlier quizzes first.');
     }
     await _store.complete(topic.id);
     _completed.add(topic.id);
@@ -151,7 +169,7 @@ class StudyController extends ChangeNotifier {
     );
     await _store.saveAttempt(attempt);
     _attempts.insert(0, attempt);
-    if (attempt.isPerfect) _passed.add(topic.id);
+    _quizCompleted.add(topic.id);
     _refresh();
     return attempt;
   }
@@ -176,7 +194,9 @@ class StudyController extends ChangeNotifier {
       _updateOnlineNotes(() => _store.queueOnlineDelete(id));
 
   Future<void> _loadOnlineNotes() async {
+    if (_disposed) return;
     _onlineNotes = await _store.onlineNotes();
+    if (_disposed) return;
     _pendingOnlineChanges = await _store.pendingNoteCount();
   }
 
@@ -200,6 +220,7 @@ class StudyController extends ChangeNotifier {
         await _loadOnlineNotes();
         _refresh();
       }
+      if (_disposed) return;
       try {
         await _syncOnlineNotes();
       } on NotesApiException catch (error) {
@@ -232,23 +253,31 @@ class StudyController extends ChangeNotifier {
   }
 
   Future<void> _syncOnlineNotes() async {
+    if (_disposed) return;
     final rejectedNotes = <int>{};
     for (final change in await _store.pendingNoteChanges()) {
+      if (_disposed) return;
       if (rejectedNotes.contains(change.note.id)) continue;
       try {
         await _notesApi.sendChange(change);
       } on NotesApiException catch (error) {
+        if (_disposed) return;
         if (!error.rejected) rethrow;
         await _store.keepConflictingNoteOnDevice(change.note.id);
+        if (_disposed) return;
         _notes = await _store.notes();
         rejectedNotes.add(change.note.id);
         _onlineNotesNotice =
             '${error.message} A copy was saved on this device.';
         continue;
       }
+      if (_disposed) return;
       await _store.acknowledgeNoteChange(change.sequence);
     }
-    await _store.replaceOnlineNotes(await _notesApi.fetchNotes());
+    if (_disposed) return;
+    final notes = await _notesApi.fetchNotes();
+    if (_disposed) return;
+    await _store.replaceOnlineNotes(notes);
   }
 
   Future<void> saveNote({

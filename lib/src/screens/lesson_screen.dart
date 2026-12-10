@@ -42,7 +42,8 @@ class _LessonScreenState extends State<_LessonScreen> {
   Widget build(BuildContext context) {
     final study = context.watch<StudyController>();
     final completed = study.isComplete(widget.topic.id);
-    final passed = study.hasPassed(widget.topic.id);
+    final quizCompleted = study.hasCompletedQuiz(widget.topic.id);
+    final attempt = study.latestAttempt(widget.topic.id);
     final next = widget.nextTopic;
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
@@ -109,21 +110,23 @@ class _LessonScreenState extends State<_LessonScreen> {
           )
         else ...[
           Text(
-            passed
-                ? 'Quiz passed with 10/10.'
-                : 'Lesson completed. Score 10/10 on the quiz to continue.',
+            quizCompleted
+                ? next == null
+                      ? 'Quiz completed with ${attempt?.score}/${attempt?.total}. Roadmap complete.'
+                      : 'Quiz completed with ${attempt?.score}/${attempt?.total}. Next lesson unlocked.'
+                : 'Lesson completed. Complete the quiz to unlock the next lesson.',
             style: const TextStyle(
               color: Color(0xFF0C5943),
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 10),
-          if (passed && next != null)
+          if (quizCompleted && next != null)
             FilledButton(
               onPressed: () => widget.onOpen(next),
-              child: const Text('Next topic'),
+              child: const Text('Next lesson'),
             ),
-          if (passed)
+          if (quizCompleted)
             OutlinedButton(
               onPressed: widget.onQuiz,
               child: const Text('Retake quiz'),
