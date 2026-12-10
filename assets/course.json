@@ -1,0 +1,782 @@
+[
+ {
+  "id": "web",
+  "title": "How the Web Works",
+  "summary": "Understand browsers and servers.",
+  "theory": "A browser uses a URL to locate a resource. DNS resolves the host name. The browser sends an HTTP request and receives a response with a status, headers and usually a body.",
+  "example": "GET /courses HTTP/1.1\nHost: learn.example",
+  "outcome": "The browser requests the course catalogue.",
+  "questions": [
+   {
+    "prompt": "What resolves a host name to an address?",
+    "options": [
+     "DNS",
+     "CSS",
+     "SQLite"
+    ],
+    "answer": 0,
+    "explanation": "DNS looks up addressing information for a host."
+   },
+   {
+    "prompt": "What does a server send back?",
+    "options": [
+     "A Git commit",
+     "A CSS selector",
+     "An HTTP response"
+    ],
+    "answer": 2,
+    "explanation": "The response carries the result of processing the request."
+   }
+  ]
+ },
+ {
+  "id": "tools",
+  "title": "Development Tools",
+  "summary": "Use an editor, terminal and DevTools.",
+  "theory": "An editor changes source files. The terminal runs commands in a directory. DevTools can inspect the page, record requests and show JavaScript errors.",
+  "example": "mkdir web-practice\ncd web-practice",
+  "outcome": "The command creates and opens a project directory.",
+  "questions": [
+   {
+    "prompt": "Where can you inspect HTTP status codes?",
+    "options": [
+     "The image directory",
+     "DevTools Network panel",
+     "The CSS box model"
+    ],
+    "answer": 1,
+    "explanation": "Network records request and response details."
+   },
+   {
+    "prompt": "What does cd change?",
+    "options": [
+     "The current directory",
+     "A file extension",
+     "A page title"
+    ],
+    "answer": 0,
+    "explanation": "Later commands run in the chosen location."
+   }
+  ]
+ },
+ {
+  "id": "html",
+  "title": "HTML Page Structure",
+  "summary": "Structure a page with meaningful elements.",
+  "theory": "HTML assigns meaning to the content. A heading introduces a section, a link navigates, and a button triggers an action. Semantic landmarks identify major parts of a page.",
+  "example": "<main>\n  <h1>Course catalogue</h1>\n  <a href=\"/courses\">Browse courses</a>\n</main>",
+  "outcome": "The browser displays a heading and a navigation link.",
+  "questions": [
+   {
+    "prompt": "Which element identifies the page's main content?",
+    "options": [
+     "<title>",
+     "<meta>",
+     "<main>"
+    ],
+    "answer": 2,
+    "explanation": "The main element marks primary content."
+   },
+   {
+    "prompt": "Which element navigates to a page?",
+    "options": [
+     "<p>",
+     "<a href=\"/courses\">",
+     "<strong>"
+    ],
+    "answer": 1,
+    "explanation": "An anchor with an href creates a link."
+   }
+  ]
+ },
+ {
+  "id": "css",
+  "title": "CSS Styling",
+  "summary": "Apply styles and understand spacing.",
+  "theory": "Selectors identify elements for styling. The box model describes content, padding, border and margin. Padding adds space inside the border, and margin adds space outside.",
+  "example": " .course-card {\n   padding: 16px;\n   border: 1px solid #ddd;\n   margin-block: 12px;\n }",
+  "outcome": "The card gains padding, a border and vertical spacing.",
+  "questions": [
+   {
+    "prompt": "What adds space inside a border?",
+    "options": [
+     "Padding",
+     "Margin",
+     "Font weight"
+    ],
+    "answer": 0,
+    "explanation": "Padding surrounds the content within the border."
+   },
+   {
+    "prompt": "What does .course-card match?",
+    "options": [
+     "An ID only",
+     "Every element",
+     "Elements with that class"
+    ],
+    "answer": 2,
+    "explanation": "A period starts a class selector."
+   }
+  ]
+ },
+ {
+  "id": "layout",
+  "title": "CSS Layout",
+  "summary": "Arrange components using Flexbox and Grid.",
+  "theory": "Flexbox lays out elements along a row or column. Grid defines tracks that can control rows and columns together. Choose the layout based on the arrangement you need.",
+  "example": " .cards {\n   display: flex;\n   flex-direction: column;\n   gap: 12px;\n }",
+  "outcome": "Cards appear vertically with 12 pixels between them.",
+  "questions": [
+   {
+    "prompt": "What stacks flex items vertically?",
+    "options": [
+     "align-items: center",
+     "flex-direction: column",
+     "opacity: 1"
+    ],
+    "answer": 1,
+    "explanation": "The column value sets a vertical main axis."
+   },
+   {
+    "prompt": "What is suited to defining rows and columns together?",
+    "options": [
+     "CSS Grid",
+     "Text alignment",
+     "HTML links"
+    ],
+    "answer": 0,
+    "explanation": "Grid defines tracks across two axes."
+   }
+  ]
+ },
+ {
+  "id": "responsive",
+  "title": "Responsive Design",
+  "summary": "Adapt layouts to changing screen widths.",
+  "theory": "Start with a layout that fits a narrow screen. Media queries apply additional layout rules when there is enough space. Flexible columns keep content comfortably within the viewport.",
+  "example": " .cards { display: grid; gap: 1rem; }\n @media (min-width: 48rem) {\n   .cards { grid-template-columns: 1fr 1fr; }\n }",
+  "outcome": "The layout changes to two columns at the breakpoint.",
+  "questions": [
+   {
+    "prompt": "What does min-width test here?",
+    "options": [
+     "The length of a word",
+     "The size of a server",
+     "Whether the viewport meets a minimum width"
+    ],
+    "answer": 2,
+    "explanation": "Media queries check the available display conditions."
+   },
+   {
+    "prompt": "Why start with one column?",
+    "options": [
+     "It prevents API failures",
+     "It fits a narrow viewport",
+     "It starts a database"
+    ],
+    "answer": 1,
+    "explanation": "It reduces the amount of horizontal space needed."
+   }
+  ]
+ },
+ {
+  "id": "javascript",
+  "title": "JavaScript Fundamentals",
+  "summary": "Use values, decisions, arrays and functions.",
+  "theory": "Functions let you reuse a calculation or decision. Arrays collect related values. Conditions let a function make a different choice depending on its input.",
+  "example": "function canEnrol(seats) {\n  return seats > 0;\n}\nconsole.log(canEnrol(0));",
+  "outcome": "The console shows false because no seats are available.",
+  "questions": [
+   {
+    "prompt": "What does canEnrol(3) return?",
+    "options": [
+     "true",
+     "false",
+     "undefined"
+    ],
+    "answer": 0,
+    "explanation": "Three is greater than zero."
+   },
+   {
+    "prompt": "What holds an ordered collection?",
+    "options": [
+     "A Boolean",
+     "A CSS class",
+     "An array"
+    ],
+    "answer": 2,
+    "explanation": "Arrays keep values in sequence."
+   }
+  ]
+ },
+ {
+  "id": "dom",
+  "title": "DOM and Events",
+  "summary": "Update the page in response to user actions.",
+  "theory": "The DOM exposes page elements to JavaScript. An event listener runs when its event occurs. Use textContent to update plain text.",
+  "example": "const button = document.querySelector('#open');\nbutton.addEventListener('click', () => {\n  document.querySelector('#status').textContent = 'Menu opened';\n});",
+  "outcome": "A click changes the status message.",
+  "questions": [
+   {
+    "prompt": "What does #open select?",
+    "options": [
+     "Every button",
+     "The element with ID open",
+     "A network request"
+    ],
+    "answer": 1,
+    "explanation": "The hash denotes an ID selector."
+   },
+   {
+    "prompt": "When does the callback run?",
+    "options": [
+     "When the button is clicked",
+     "When a file is renamed",
+     "When CSS loads"
+    ],
+    "answer": 0,
+    "explanation": "The callback listens for the click event."
+   }
+  ]
+ },
+ {
+  "id": "git",
+  "title": "Git and Version Control",
+  "summary": "Record changes and work on branches.",
+  "theory": "A commit records a snapshot of staged project changes. A branch lets a change develop separately. Merging brings work back together.",
+  "example": "git switch -c add-course-form\ngit add course.html\ngit commit -m \"Add course form\"",
+  "outcome": "A commit records the form work on the feature branch.",
+  "questions": [
+   {
+    "prompt": "What is recorded in a commit?",
+    "options": [
+     "A browser refresh",
+     "A user password",
+     "Staged changes"
+    ],
+    "answer": 2,
+    "explanation": "Staging selects the changes to commit."
+   },
+   {
+    "prompt": "Why create a branch?",
+    "options": [
+     "To register a domain",
+     "To develop a change separately",
+     "To resize an image"
+    ],
+    "answer": 1,
+    "explanation": "A branch lets work develop without changing the main branch."
+   }
+  ]
+ },
+ {
+  "id": "accessibility",
+  "title": "Web Accessibility",
+  "summary": "Support different inputs and assistive tools.",
+  "theory": "Name inputs with labels, keep interactive controls reachable by keyboard and use native controls when possible. Meaningful images need helpful alternative text.",
+  "example": "<label for=\"email\">Email address</label>\n<input id=\"email\" type=\"email\">",
+  "outcome": "The label names the input and can focus it.",
+  "questions": [
+   {
+    "prompt": "Which matching attributes link the label and field?",
+    "options": [
+     "for and id",
+     "src and href",
+     "class and title"
+    ],
+    "answer": 0,
+    "explanation": "The label's for value matches the field's id."
+   },
+   {
+    "prompt": "What should reach all interactive controls?",
+    "options": [
+     "A CSS animation",
+     "A database import",
+     "Keyboard navigation"
+    ],
+    "answer": 2,
+    "explanation": "Keyboard access supports people who do not use a mouse."
+   }
+  ]
+ },
+ {
+  "id": "async",
+  "title": "Asynchronous JavaScript",
+  "summary": "Wait for an operation and manage failure.",
+  "theory": "Async functions return promises. await pauses an asynchronous function until a value arrives. Loading and error states tell the user what happened.",
+  "example": "try {\n  const courses = await readCourses();\n  showCourses(courses);\n} catch (error) {\n  showError('Could not load courses');\n}",
+  "outcome": "The interface displays data or an error message.",
+  "questions": [
+   {
+    "prompt": "What does an async function return?",
+    "options": [
+     "A CSS rule",
+     "A promise",
+     "A file name"
+    ],
+    "answer": 1,
+    "explanation": "A promise represents an eventual result."
+   },
+   {
+    "prompt": "What can the UI show while waiting?",
+    "options": [
+     "A loading state",
+     "A false success message",
+     "A completed quiz"
+    ],
+    "answer": 0,
+    "explanation": "A loading state explains the delay."
+   }
+  ]
+ },
+ {
+  "id": "api",
+  "title": "API Integration",
+  "summary": "Read online data and handle unsuccessful responses.",
+  "theory": "Use fetch to request data. Check whether the HTTP response succeeded before you decode it. A server can return an error status even when the connection works.",
+  "example": "const response = await fetch('/api/courses');\nif (!response.ok) throw new Error('Could not load courses');\nconst courses = await response.json();",
+  "outcome": "Successful JSON becomes data the page can display.",
+  "questions": [
+   {
+    "prompt": "Which method decodes the response as JSON?",
+    "options": [
+     "response.style()",
+     "response.merge()",
+     "response.json()"
+    ],
+    "answer": 2,
+    "explanation": "json reads and parses the response body."
+   },
+   {
+    "prompt": "What should you check before treating data as successful?",
+    "options": [
+     "The CSS class",
+     "The HTTP response status",
+     "The Git branch"
+    ],
+    "answer": 1,
+    "explanation": "The status tells you whether the request succeeded."
+   }
+  ]
+ },
+ {
+  "id": "frontend",
+  "title": "Frontend Architecture",
+  "summary": "Separate page state, views and data access.",
+  "theory": "Reusable components display inputs and report actions. A store can keep shared state. A service can handle network requests so screens do not need to duplicate communication logic.",
+  "example": "Course page → Course store → Course API\nCourse page → Course card",
+  "outcome": "The card renders data supplied by the page.",
+  "questions": [
+   {
+    "prompt": "What belongs in the course card?",
+    "options": [
+     "Displaying supplied data",
+     "Storing a server secret",
+     "Configuring a deployment"
+    ],
+    "answer": 0,
+    "explanation": "A card focuses on UI behaviour."
+   },
+   {
+    "prompt": "What helps screens share the same state?",
+    "options": [
+     "A copied label",
+     "A wider image",
+     "A shared store"
+    ],
+    "answer": 2,
+    "explanation": "A single state owner keeps views consistent."
+   }
+  ]
+ },
+ {
+  "id": "tooling",
+  "title": "Packages and Build Tools",
+  "summary": "Manage dependencies and prepare a release.",
+  "theory": "A package manifest describes dependencies. A lockfile records resolved versions. Linters report common code issues, and a build prepares browser assets.",
+  "example": "Manifest → resolve → lockfile\nSource files → build → deployable assets",
+  "outcome": "The recorded versions support reproducible installs.",
+  "questions": [
+   {
+    "prompt": "What stores resolved dependency versions?",
+    "options": [
+     "A logo",
+     "The lockfile",
+     "The browser history"
+    ],
+    "answer": 1,
+    "explanation": "A lockfile records the selected versions."
+   },
+   {
+    "prompt": "What can a linter detect?",
+    "options": [
+     "Code issues before release",
+     "A future user password",
+     "A network's exact capacity"
+    ],
+    "answer": 0,
+    "explanation": "A linter examines code for problematic patterns."
+   }
+  ]
+ },
+ {
+  "id": "storage",
+  "title": "Browser Storage and Offline Use",
+  "summary": "Store small values and serve cached resources.",
+  "theory": "localStorage holds string key-value pairs. IndexedDB can keep structured browser records. Service workers can serve resources cached during an earlier connected visit.",
+  "example": "localStorage.setItem('theme', 'dark');\nconst savedTheme = localStorage.getItem('theme');",
+  "outcome": "The setting can be read when the page opens again.",
+  "questions": [
+   {
+    "prompt": "Which can store structured offline records?",
+    "options": [
+     "An HTML heading",
+     "A CSS border",
+     "IndexedDB"
+    ],
+    "answer": 2,
+    "explanation": "IndexedDB stores structured objects locally."
+   },
+   {
+    "prompt": "What can be served offline?",
+    "options": [
+     "Any page never visited",
+     "Already cached resources",
+     "An unrelated server's private data"
+    ],
+    "answer": 1,
+    "explanation": "An offline request needs data already available locally."
+   }
+  ]
+ },
+ {
+  "id": "backend",
+  "title": "Backend Development",
+  "summary": "Route requests, apply rules and send responses.",
+  "theory": "A server routes requests by method and URL. It validates the supplied data, performs allowed actions and sends a useful status and response body.",
+  "example": "POST /api/courses\nValidate title → save course → return 201",
+  "outcome": "A valid create request returns a success response.",
+  "questions": [
+   {
+    "prompt": "Where should request data be validated?",
+    "options": [
+     "On the server",
+     "Only in documentation",
+     "Only in CSS"
+    ],
+    "answer": 0,
+    "explanation": "The server must check inputs independently."
+   },
+   {
+    "prompt": "What connects a method and path to code?",
+    "options": [
+     "A font",
+     "An image",
+     "A route"
+    ],
+    "answer": 2,
+    "explanation": "A route identifies a request handler."
+   }
+  ]
+ },
+ {
+  "id": "database",
+  "title": "Databases and Data Modelling",
+  "summary": "Relate records and query them using keys.",
+  "theory": "A primary key identifies one row. A foreign key refers to a related record. Parameterised SQL separates input values from instructions.",
+  "example": "SELECT title FROM lessons\nWHERE course_id = ?\nORDER BY position;",
+  "outcome": "Lessons for a chosen course appear in order.",
+  "questions": [
+   {
+    "prompt": "What identifies a row?",
+    "options": [
+     "A CSS selector",
+     "A primary key",
+     "A bookmark"
+    ],
+    "answer": 1,
+    "explanation": "Primary key values uniquely identify records."
+   },
+   {
+    "prompt": "What links a lesson to its course?",
+    "options": [
+     "A course reference field",
+     "The screen width",
+     "An image format"
+    ],
+    "answer": 0,
+    "explanation": "The reference stores the ID of the related course."
+   }
+  ]
+ },
+ {
+  "id": "rest",
+  "title": "REST API Design",
+  "summary": "Model resources and choose suitable HTTP methods.",
+  "theory": "Name routes after resources. Choose methods and response codes that express actions clearly. Use pagination when responses would otherwise contain large collections.",
+  "example": "GET /api/courses/42\nPATCH /api/courses/42\nDELETE /api/courses/42",
+  "outcome": "The path identifies one course and the methods express different actions.",
+  "questions": [
+   {
+    "prompt": "Which method can change part of a record?",
+    "options": [
+     "GET",
+     "HEAD",
+     "PATCH"
+    ],
+    "answer": 2,
+    "explanation": "PATCH represents a partial update."
+   },
+   {
+    "prompt": "Why paginate?",
+    "options": [
+     "To centre text",
+     "To fetch large lists in groups",
+     "To avoid showing failures"
+    ],
+    "answer": 1,
+    "explanation": "Pagination limits the records returned at once."
+   }
+  ]
+ },
+ {
+  "id": "auth",
+  "title": "Authentication and Authorisation",
+  "summary": "Identify users and enforce access.",
+  "theory": "Authentication establishes who makes the request. Authorisation establishes if the identified user may perform its action. Verify ownership before returning private records.",
+  "example": "Read private note\nVerify identity → check ownership → send note",
+  "outcome": "A user can read a note when access is allowed.",
+  "questions": [
+   {
+    "prompt": "Which step verifies the identity?",
+    "options": [
+     "Authentication",
+     "Image optimisation",
+     "Authorisation"
+    ],
+    "answer": 0,
+    "explanation": "Authentication answers who is making the request."
+   },
+   {
+    "prompt": "What should be checked before returning a private note?",
+    "options": [
+     "The image size",
+     "Whether the URL is bookmarked",
+     "The user's access to it"
+    ],
+    "answer": 2,
+    "explanation": "Authorisation controls which resources can be accessed."
+   }
+  ]
+ },
+ {
+  "id": "security",
+  "title": "Web Security and Privacy",
+  "summary": "Protect secrets and access to private data.",
+  "theory": "Use HTTPS, validate incoming data, keep service secrets on the backend and enforce access on each request. Collect information only when the app needs it.",
+  "example": "Server configuration: private service secret\nClient response: approved public fields",
+  "outcome": "A public response excludes private credentials.",
+  "questions": [
+   {
+    "prompt": "Where should service secrets be stored?",
+    "options": [
+     "A public CSS file",
+     "Server-side configuration",
+     "Client JavaScript"
+    ],
+    "answer": 1,
+    "explanation": "Client resources can be inspected and should not contain secrets."
+   },
+   {
+    "prompt": "What protects records on the backend?",
+    "options": [
+     "Access checks on each request",
+     "Hiding a button",
+     "Changing the page title"
+    ],
+    "answer": 0,
+    "explanation": "The server must enforce permissions regardless of the interface."
+   }
+  ]
+ },
+ {
+  "id": "testing",
+  "title": "Testing and Debugging",
+  "summary": "Check expected behaviour at several levels.",
+  "theory": "Unit tests check focused logic. Integration tests check connections between parts. End-to-end tests check the user flow. Record input and an observable expected outcome.",
+  "example": "Input: search CSS\nExpected: show courses whose names match CSS",
+  "outcome": "The observed list can be compared with a specific expectation.",
+  "questions": [
+   {
+    "prompt": "Which test follows a user flow?",
+    "options": [
+     "Unit test of one function",
+     "A style check",
+     "End-to-end"
+    ],
+    "answer": 2,
+    "explanation": "End-to-end tests exercise the integrated system."
+   },
+   {
+    "prompt": "Why record an expected result?",
+    "options": [
+     "To add more colours",
+     "To compare actual behaviour against it",
+     "To publish a branch"
+    ],
+    "answer": 1,
+    "explanation": "A concrete expectation makes testing repeatable."
+   }
+  ]
+ },
+ {
+  "id": "performance",
+  "title": "Performance and Discoverability",
+  "summary": "Make content quick to use and easy to find.",
+  "theory": "Measure load behaviour before changes. Reduce heavy assets, use responsive images and keep clear titles and meaningful headings. Measure again after making an improvement.",
+  "example": "<img src=\"catalogue.webp\" loading=\"lazy\"\n     width=\"640\" height=\"360\" alt=\"Catalogue preview\">",
+  "outcome": "Known image dimensions help the layout reserve space.",
+  "questions": [
+   {
+    "prompt": "Why give an image dimensions?",
+    "options": [
+     "To reserve space before loading",
+     "To avoid all HTTP requests",
+     "To rename the asset"
+    ],
+    "answer": 0,
+    "explanation": "Known dimensions can limit layout shifts."
+   },
+   {
+    "prompt": "How can you check an optimisation?",
+    "options": [
+     "Change the theme",
+     "Commit the same change twice",
+     "Compare measurements before and after"
+    ],
+    "answer": 2,
+    "explanation": "Measurements show whether the user experience improved."
+   }
+  ]
+ },
+ {
+  "id": "deployment",
+  "title": "Deployment and Maintenance",
+  "summary": "Publish a tested build and check key flows.",
+  "theory": "A deployment moves a build into an environment. Keep production configuration separate and verify important user actions afterwards. Logs help investigate issues on the host.",
+  "example": "Commit → Build → Checks → Deploy → Verify",
+  "outcome": "The build is checked before and after release.",
+  "questions": [
+   {
+    "prompt": "How should environment-specific settings be supplied?",
+    "options": [
+     "Through a logo",
+     "Through environment configuration",
+     "Through a screenshot caption"
+    ],
+    "answer": 1,
+    "explanation": "Configuration can vary without changing the code."
+   },
+   {
+    "prompt": "What should you do after deploying?",
+    "options": [
+     "Try an important user flow",
+     "Ignore logs",
+     "Delete the repository"
+    ],
+    "answer": 0,
+    "explanation": "A post-deployment check verifies the hosted application."
+   }
+  ]
+ },
+ {
+  "id": "realtime",
+  "title": "Real-Time Features",
+  "summary": "Send updates while a client is connected.",
+  "theory": "Polling requests updates at intervals. Server-sent events stream updates from server to browser. WebSockets support two-way communication on a live connection.",
+  "example": "New course seat count → server update → connected page",
+  "outcome": "The seat count updates without a full page reload.",
+  "questions": [
+   {
+    "prompt": "What supports two-way live messages?",
+    "options": [
+     "A media query",
+     "Image lazy loading",
+     "WebSockets"
+    ],
+    "answer": 2,
+    "explanation": "Both endpoints can send messages on a WebSocket."
+   },
+   {
+    "prompt": "How does polling work?",
+    "options": [
+     "The browser blocks CSS",
+     "The client asks at intervals",
+     "A form creates a token by default"
+    ],
+    "answer": 1,
+    "explanation": "Repeated requests look for changes."
+   }
+  ]
+ },
+ {
+  "id": "scale",
+  "title": "Architecture and Scaling",
+  "summary": "Divide responsibilities and handle growth.",
+  "theory": "Use separate presentation, application and storage responsibilities. Cache appropriate public reads and put slower background work into a queue where it does not delay the response.",
+  "example": "Browser → API → database\n                 ↘ background queue",
+  "outcome": "Longer work can be handled by a background worker.",
+  "questions": [
+   {
+    "prompt": "Why use a queue for slow work?",
+    "options": [
+     "To process it without blocking the response",
+     "To style a heading",
+     "To replace access checks"
+    ],
+    "answer": 0,
+    "explanation": "A worker can handle the job after the API returns."
+   },
+   {
+    "prompt": "What is one benefit of a public data cache?",
+    "options": [
+     "Automatic authorisation",
+     "Eliminating all delays",
+     "Fewer repeated expensive reads"
+    ],
+    "answer": 2,
+    "explanation": "A valid cached result can avoid repeated work."
+   }
+  ]
+ },
+ {
+  "id": "project",
+  "title": "Full-Stack Project",
+  "summary": "Combine a UI, backend, database and deployment.",
+  "theory": "Build a responsive course catalogue. Retrieve records using an API, allow authorised edits, handle failure in the UI and verify a key flow after deployment.",
+  "example": "GET /api/courses\nPOST /api/courses\nPATCH /api/courses/{id}",
+  "outcome": "A responsive interface reads and updates persistent course data.",
+  "questions": [
+   {
+    "prompt": "How can you check that a new course persists?",
+    "options": [
+     "Resize the browser",
+     "Open the site again and fetch it",
+     "Change a heading"
+    ],
+    "answer": 1,
+    "explanation": "Fetching again checks durable storage."
+   },
+   {
+    "prompt": "What should protect an editing route?",
+    "options": [
+     "A server-side permission check",
+     "A hidden button only",
+     "A background colour"
+    ],
+    "answer": 0,
+    "explanation": "The server must authorise writes."
+   }
+  ]
+ }
+]
