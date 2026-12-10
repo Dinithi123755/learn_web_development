@@ -2,74 +2,68 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/note_change.dart';
 import '../models/study_note.dart';
+import 'firebase_app_config.dart';
 import 'notes_api.dart';
 
 class FirebaseNotesApi implements NotesSource {
-  FirebaseNotesApi() : _client = http.Client();
+  FirebaseNotesApi({required this.userId}) : _client = http.Client();
 
-  static const _projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const _databaseUrl = String.fromEnvironment('FIREBASE_DATABASE_URL');
-  static bool get enabled => _projectId.isNotEmpty;
+  static const _projectId = FirebaseAppConfig.projectId;
+  static const _databaseUrl = FirebaseAppConfig.databaseUrl;
 
   final http.Client _client;
+  final String userId;
   FirebaseAuth? _auth;
+  bool _closed = false;
 
   @override
-  String get storageKey => 'firebase:$_projectId:$_databaseUrl';
+  String get storageKey => 'firebase:$_projectId:$userId:$_databaseUrl';
+
+  User _requireCurrentUser() {
+    final user = _auth?.currentUser;
+    if (_closed || user == null || user.isAnonymous || user.uid != userId) {
+      throw const NotesApiException('Your notes session has ended.');
+    }
+    return user;
+  }
 
   Future<Uri> _notesUrl([int? id]) async {
     final base = Uri.tryParse(_databaseUrl);
-    if (base == null || base.scheme != 'https' || base.host.isEmpty) {
+    if (base == null ||
+        base.scheme != 'https' ||
+        !(base.host.endsWith('.firebaseio.com') ||
+            base.host.endsWith('.firebasedatabase.app'))) {
       throw const NotesApiException(
         'Configure the Firebase database HTTPS address.',
       );
     }
     try {
-      final auth = _auth ??= await _openAuth();
-      final user =
-          auth.currentUser ??
-          await auth.authStateChanges().first.timeout(
-            const Duration(seconds: 5),
-          ) ??
-          (await auth.signInAnonymously().timeout(const Duration(seconds: 5)))
-              .user;
-      final token = await user?.getIdToken().timeout(
-        const Duration(seconds: 5),
-      );
-      if (user == null || token == null) {
+      _auth ??= await _openAuth();
+      final user = _requireCurrentUser();
+      final token = await user.getIdToken().timeout(const Duration(seconds: 5));
+      _requireCurrentUser();
+      if (token == null) {
         throw const NotesApiException('Could not sign in to Firebase.');
       }
       final path = id == null
-          ? '/users/${user.uid}/notes.json'
-          : '/users/${user.uid}/notes/$id.json';
+          ? '/users/$userId/notes.json'
+          : '/users/$userId/notes/$id.json';
       return base.replace(path: path, queryParameters: {'auth': token});
     } on FirebaseException catch (error) {
-      final message = error.code == 'operation-not-allowed'
-          ? 'Enable Anonymous sign-in in Firebase Authentication.'
-          : 'Could not sign in to Firebase (${error.code}).';
-      throw NotesApiException(message);
+      throw NotesApiException(
+        'Could not confirm your Firebase session (${error.code}).',
+      );
     } on TimeoutException {
       throw const NotesApiException('Firebase sign-in timed out.');
     }
   }
 
   Future<FirebaseAuth> _openAuth() async {
-    final app = await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: String.fromEnvironment('FIREBASE_API_KEY'),
-        appId: String.fromEnvironment('FIREBASE_APP_ID'),
-        messagingSenderId: String.fromEnvironment(
-          'FIREBASE_MESSAGING_SENDER_ID',
-        ),
-        projectId: _projectId,
-        databaseURL: _databaseUrl,
-      ),
-    );
+    final app = await FirebaseAppConfig.initialize();
     return FirebaseAuth.instanceFor(app: app);
   }
 
@@ -133,6 +127,7 @@ class FirebaseNotesApi implements NotesSource {
     http.Request request, {
     bool allowConflict = false,
   }) async {
+    _requireCurrentUser();
     final http.Response response;
     try {
       response = await _client
@@ -144,6 +139,7 @@ class FirebaseNotesApi implements NotesSource {
     } on http.ClientException {
       throw const NotesApiException('Could not reach Firebase.');
     }
+    _requireCurrentUser();
     if (response.statusCode == 200 ||
         (allowConflict && response.statusCode == 412)) {
       return response;
@@ -176,5 +172,8 @@ class FirebaseNotesApi implements NotesSource {
   }
 
   @override
-  void close() => _client.close();
+  void close() {
+    _closed = true;
+    _client.close();
+  }
 }

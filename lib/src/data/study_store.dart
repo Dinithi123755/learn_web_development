@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:path/path.dart' as path;
@@ -8,11 +9,19 @@ import '../models/quiz_attempt.dart';
 import '../models/study_note.dart';
 
 class StudyStore {
+  StudyStore() : _databaseName = _legacyDatabaseName;
+
+  StudyStore.forAccount({required String projectId, required String userId})
+    : _databaseName = _accountDatabaseName(projectId, userId);
+
+  static const _legacyDatabaseName = 'learn_web_development.db';
+
+  final String _databaseName;
   late final Future<Database> _database = _open();
   final _random = Random.secure();
 
   Future<Database> _open() async => openDatabase(
-    path.join(await getDatabasesPath(), 'learn_web_development.db'),
+    path.join(await getDatabasesPath(), _databaseName),
     version: 3,
     onCreate: (db, version) async {
       await db.execute('''
@@ -48,6 +57,29 @@ class StudyStore {
     },
   );
 
+  static String _accountDatabaseName(String projectId, String userId) {
+    if (!RegExp(r'^[a-z][a-z0-9-]{0,29}$').hasMatch(projectId) ||
+        userId.isEmpty) {
+      throw StateError('The account storage identity is invalid.');
+    }
+    // Lowercase Base32 keeps UIDs distinct on case-insensitive filesystems.
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz234567';
+    final encoded = StringBuffer();
+    var bits = 0;
+    var remaining = 0;
+    for (final byte in utf8.encode(userId)) {
+      bits = (bits << 8) | byte;
+      remaining += 8;
+      while (remaining >= 5) {
+        remaining -= 5;
+        encoded.write(alphabet[(bits >> remaining) & 31]);
+      }
+      bits &= (1 << remaining) - 1;
+    }
+    if (remaining > 0) encoded.write(alphabet[bits << (5 - remaining)]);
+    return 'study_${projectId}_$encoded.db';
+  }
+
   Future<void> _createNotesSettings(Database db) => db.execute('''
     CREATE TABLE note_settings (
       key TEXT PRIMARY KEY,
@@ -56,6 +88,7 @@ class StudyStore {
   ''');
 
   Future<void> selectNotesSource(String source) async {
+    if (_databaseName != _legacyDatabaseName) return;
     final db = await _database;
     await db.transaction((txn) async {
       final rows = await txn.query(
@@ -66,12 +99,12 @@ class StudyStore {
       final previous = rows.isEmpty ? 'local-rest' : rows.single['value'];
       if (previous == source) return;
 
-      // Keep the last visible notes from the old backend as local copies.
+      // Preserve notes from an old backend as copies in the legacy store.
       await txn.rawInsert(
         '''
         INSERT INTO notes (topic_id, title, body, updated_at)
         SELECT topic_id, title, body, ? FROM online_notes
-      ''',
+        ''',
         [_timestamp],
       );
       await txn.delete('online_notes');
@@ -293,6 +326,7 @@ class StudyStore {
         orderBy: 'sequence DESC',
         limit: 1,
       );
+      if (rows.isEmpty) return;
       final note = StudyNote.fromRow(rows.single);
       await txn.insert('notes', {
         'topic_id': note.topicId,
@@ -308,6 +342,8 @@ class StudyStore {
   Future<void> replaceOnlineNotes(List<StudyNote> notes) async {
     final db = await _database;
     await db.transaction((txn) async {
+      final pending = await txn.query('note_changes', limit: 1);
+      if (pending.isNotEmpty) return;
       final batch = txn.batch();
       batch.delete('online_notes');
       for (final note in notes) {
