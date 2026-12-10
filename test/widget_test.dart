@@ -1,30 +1,73 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
+import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:learn_web_development/main.dart';
+import 'package:learn_web_development/src/models/quiz_attempt.dart';
+import 'package:learn_web_development/src/models/topic.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  late List<Topic> topics;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  setUpAll(() async {
+    final jsonText = await File('assets/course.json').readAsString();
+    final decoded = jsonDecode(jsonText);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    if (decoded is! List) {
+      throw const FormatException('Course data must be a list.');
+    }
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    topics = decoded.map((item) {
+      if (item is! Map) {
+        throw const FormatException('Each topic must be an object.');
+      }
+      return Topic.fromJson(Map<String, Object?>.from(item));
+    }).toList();
+  });
+
+  group('Course content', () {
+    test('contains 26 learning topics', () {
+      expect(topics, hasLength(26));
+    });
+
+    test('every topic has lesson content and 10 valid questions', () {
+      for (final topic in topics) {
+        expect(topic.title.trim(), isNotEmpty);
+        expect(topic.theory.trim(), isNotEmpty);
+        expect(topic.example.trim(), isNotEmpty);
+        expect(topic.questions, hasLength(10));
+
+        for (final question in topic.questions) {
+          expect(question.prompt.trim(), isNotEmpty);
+          expect(question.explanation.trim(), isNotEmpty);
+          expect(question.options.length, greaterThan(1));
+          expect(
+            question.answer >= 0 && question.answer < question.options.length,
+            isTrue,
+            reason: 'Invalid answer index in "${topic.title}".',
+          );
+        }
+      }
+    });
+  });
+
+  group('Quiz attempts', () {
+    test('reads a saved quiz result correctly', () {
+      final attempt = QuizAttempt.fromRow({
+        'topic_id': 'html',
+        'score': 8,
+        'total': 10,
+      });
+
+      expect(attempt.topicId, 'html');
+      expect(attempt.score, 8);
+      expect(attempt.total, 10);
+      expect(attempt.isPerfect, isFalse);
+    });
+
+    test('recognises a perfect quiz result', () {
+      final attempt = QuizAttempt(topicId: 'html', score: 10, total: 10);
+
+      expect(attempt.isPerfect, isTrue);
+    });
   });
 }
