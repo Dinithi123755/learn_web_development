@@ -10,21 +10,24 @@ class _QuizList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
       children: [
-        const _Heading('Topic Quizzes', 'Complete a topic to unlock its quiz.'),
+        const _Heading(
+          'Topic Quizzes',
+          'Complete a lesson to unlock its quiz.',
+        ),
         for (final topic in study.topics)
           Card(
             child: ListTile(
               leading: Icon(
-                study.isComplete(topic.id)
+                study.canTakeQuiz(topic.id)
                     ? Icons.fact_check_outlined
                     : Icons.lock_outline,
               ),
               title: Text(topic.title),
               subtitle: Text(_status(study, topic)),
-              trailing: study.isComplete(topic.id)
+              trailing: study.canTakeQuiz(topic.id)
                   ? const Icon(Icons.chevron_right)
                   : null,
-              onTap: study.isComplete(topic.id) ? () => onOpen(topic) : null,
+              onTap: study.canTakeQuiz(topic.id) ? () => onOpen(topic) : null,
             ),
           ),
       ],
@@ -33,15 +36,25 @@ class _QuizList extends StatelessWidget {
 }
 
 String _status(StudyController study, Topic topic) {
-  if (!study.isComplete(topic.id)) return 'Locked · Finish the lesson';
+  if (!study.canOpenTopic(topic.id)) return 'Locked · Pass the previous quiz';
+  if (!study.canTakeQuiz(topic.id)) return 'Locked · Finish the lesson';
+  if (study.hasPassed(topic.id)) return 'Passed · 10/10';
   final attempt = study.latestAttempt(topic.id);
   if (attempt != null) return 'Latest score: ${attempt.score}/${attempt.total}';
   return 'Ready · ${topic.questions.length} questions';
 }
 
 class _QuizScreen extends StatefulWidget {
-  const _QuizScreen({super.key, required this.topic, required this.onBack});
+  const _QuizScreen({
+    super.key,
+    required this.topic,
+    required this.nextTopic,
+    required this.onOpenLesson,
+    required this.onBack,
+  });
   final Topic topic;
+  final Topic? nextTopic;
+  final ValueChanged<Topic> onOpenLesson;
   final VoidCallback onBack;
 
   @override
@@ -77,6 +90,7 @@ class _QuizScreenState extends State<_QuizScreen> {
 
   @override
   Widget build(BuildContext context) => ListView(
+    key: ValueKey(_result != null),
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
     children: [
       Align(
@@ -87,24 +101,48 @@ class _QuizScreenState extends State<_QuizScreen> {
           label: const Text('All quizzes'),
         ),
       ),
-      _Heading(widget.topic.title, 'Choose one answer for each question.'),
-      if (_result case final QuizAttempt result)
-        Card(
-          color: _mint,
-          child: ListTile(
-            leading: const Icon(Icons.insights_outlined),
-            title: Text('Score: ${result.score} / ${result.total}'),
-            subtitle: const Text('Your result is saved in My Progress.'),
-          ),
-        ),
+      _Heading(widget.topic.title, 'Score 10/10 to continue.'),
+      if (_result case final QuizAttempt result) ..._feedback(result),
       for (var i = 0; i < widget.topic.questions.length; i++) _question(i),
       const SizedBox(height: 12),
       if (_result == null)
         FilledButton(
           onPressed: _saving || _answers.contains(null) ? null : _submit,
           child: Text(_saving ? 'Saving…' : 'Submit answers'),
-        )
-      else
+        ),
+    ],
+  );
+
+  List<Widget> _feedback(QuizAttempt result) {
+    final next = widget.nextTopic;
+    final passed = result.isPerfect;
+    return [
+      Card(
+        color: passed ? _mint : const Color(0xFFFFF0D5),
+        child: ListTile(
+          leading: Icon(
+            passed ? Icons.check_circle_outline : Icons.school_outlined,
+          ),
+          title: Text('Score: ${result.score}/${result.total}'),
+          subtitle: Text(
+            passed
+                ? next == null
+                      ? 'You completed the learning roadmap.'
+                      : 'Next topic unlocked.'
+                : 'Review this lesson, then try the quiz again.',
+          ),
+        ),
+      ),
+      if (passed && next != null)
+        FilledButton(
+          onPressed: () => widget.onOpenLesson(next),
+          child: const Text('Next topic'),
+        ),
+      if (!passed) ...[
+        FilledButton(
+          onPressed: () => widget.onOpenLesson(widget.topic),
+          child: const Text('Review lesson'),
+        ),
         OutlinedButton(
           onPressed: () => setState(() {
             _answers = List.filled(widget.topic.questions.length, null);
@@ -112,8 +150,10 @@ class _QuizScreenState extends State<_QuizScreen> {
           }),
           child: const Text('Try again'),
         ),
-    ],
-  );
+      ],
+      const SizedBox(height: 12),
+    ];
+  }
 
   Widget _question(int index) {
     final question = widget.topic.questions[index];

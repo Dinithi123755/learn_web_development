@@ -29,15 +29,21 @@ class _StudyShellState extends State<StudyShell> {
   String? _lessonId;
   String? _quizId;
 
-  void _openLesson(Topic topic) => setState(() {
-    _lessonId = topic.id;
-    _tab = 1;
-  });
+  void _openLesson(Topic topic) {
+    if (!context.read<StudyController>().canOpenTopic(topic.id)) return;
+    setState(() {
+      _lessonId = topic.id;
+      _tab = 1;
+    });
+  }
 
-  void _openQuizzes() => setState(() {
-    _quizId = null;
-    _tab = 2;
-  });
+  void _openQuiz(Topic topic) {
+    if (!context.read<StudyController>().canTakeQuiz(topic.id)) return;
+    setState(() {
+      _quizId = topic.id;
+      _tab = 2;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,9 +120,16 @@ class _StudyShellState extends State<StudyShell> {
       );
     }
     final topics = study.topics;
-    final selectedLesson = topics.indexWhere((topic) => topic.id == _lessonId);
+    final selectedLesson = topics.indexWhere(
+      (topic) => topic.id == _lessonId && study.canOpenTopic(topic.id),
+    );
     final lessonIndex = selectedLesson < 0 ? 0 : selectedLesson;
-    final selectedQuiz = topics.indexWhere((topic) => topic.id == _quizId);
+    final selectedQuiz = topics.indexWhere(
+      (topic) => topic.id == _quizId && study.canTakeQuiz(topic.id),
+    );
+    Topic? nextTopic(int index) =>
+        index + 1 < topics.length ? topics[index + 1] : null;
+
     switch (_tab) {
       case 0:
         return _Roadmap(onOpen: _openLesson);
@@ -124,18 +137,18 @@ class _StudyShellState extends State<StudyShell> {
         return _LessonScreen(
           key: ValueKey(topics[lessonIndex].id),
           topic: topics[lessonIndex],
-          nextTopic: lessonIndex + 1 < topics.length
-              ? topics[lessonIndex + 1]
-              : null,
+          nextTopic: nextTopic(lessonIndex),
           onOpen: _openLesson,
-          onQuizzes: _openQuizzes,
+          onQuiz: () => _openQuiz(topics[lessonIndex]),
         );
       case 2:
         return selectedQuiz < 0
-            ? _QuizList(onOpen: (topic) => setState(() => _quizId = topic.id))
+            ? _QuizList(onOpen: _openQuiz)
             : _QuizScreen(
                 key: ValueKey(topics[selectedQuiz].id),
                 topic: topics[selectedQuiz],
+                nextTopic: nextTopic(selectedQuiz),
+                onOpenLesson: _openLesson,
                 onBack: () => setState(() => _quizId = null),
               );
       case 3:

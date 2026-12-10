@@ -11,7 +11,7 @@ class _ProgressScreen extends StatelessWidget {
       children: [
         const _Heading(
           'My Progress',
-          'Track finished lessons and quiz scores separately.',
+          'Track your lessons and the quizzes you have passed.',
         ),
         Card(
           color: const Color(0xFFECE5FF),
@@ -21,12 +21,12 @@ class _ProgressScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${study.completedCount} / ${study.topics.length} topics completed',
+                  '${study.passedCount} / ${study.topics.length} quizzes passed',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 7),
                 LinearProgressIndicator(
-                  value: study.completedCount / study.topics.length,
+                  value: study.passedCount / study.topics.length,
                 ),
                 const SizedBox(height: 12),
                 Text('${study.attemptedCount} topic quizzes attempted'),
@@ -40,7 +40,9 @@ class _ProgressScreen extends StatelessWidget {
             child: ListTile(
               title: Text(topic.title),
               subtitle: Text(
-                study.isComplete(topic.id)
+                !study.canOpenTopic(topic.id)
+                    ? 'Topic locked'
+                    : study.isComplete(topic.id)
                     ? 'Lesson completed'
                     : 'Lesson not completed',
               ),
@@ -52,8 +54,9 @@ class _ProgressScreen extends StatelessWidget {
   }
 
   Widget _quizStatus(StudyController study, Topic topic) {
+    if (study.hasPassed(topic.id)) return const Text('Passed · 10/10');
     final attempt = study.latestAttempt(topic.id);
     if (attempt != null) return Text('${attempt.score}/${attempt.total}');
-    return Text(study.isComplete(topic.id) ? 'Quiz ready' : 'Quiz locked');
+    return Text(study.canTakeQuiz(topic.id) ? 'Quiz ready' : 'Quiz locked');
   }
 }

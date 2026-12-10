@@ -8,10 +8,7 @@ class _Roadmap extends StatelessWidget {
   Widget build(BuildContext context) {
     final study = context.watch<StudyController>();
     final topics = study.topics;
-    final next = topics.firstWhere(
-      (topic) => !study.isComplete(topic.id),
-      orElse: () => topics.first,
-    );
+    final next = study.currentTopic;
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
       children: [
@@ -49,12 +46,12 @@ class _Roadmap extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                '${study.completedCount} of ${topics.length} topics completed',
+                '${study.passedCount} of ${topics.length} quizzes passed',
                 style: const TextStyle(color: Colors.white),
               ),
               const SizedBox(height: 7),
               LinearProgressIndicator(
-                value: study.completedCount / topics.length,
+                value: study.passedCount / topics.length,
                 color: _mint,
                 backgroundColor: Colors.white24,
                 borderRadius: BorderRadius.circular(20),
@@ -65,11 +62,9 @@ class _Roadmap extends StatelessWidget {
                   backgroundColor: _mint,
                   foregroundColor: _ink,
                 ),
-                onPressed: () => onOpen(next),
+                onPressed: () => onOpen(next ?? topics.first),
                 child: Text(
-                  study.completedCount == topics.length
-                      ? 'Revisit topics'
-                      : 'Continue learning',
+                  next == null ? 'Revisit topics' : 'Continue learning',
                 ),
               ),
             ],
@@ -78,14 +73,16 @@ class _Roadmap extends StatelessWidget {
         const SizedBox(height: 22),
         const _Heading(
           'All topics',
-          'Study the roadmap in order or revisit any lesson.',
+          'Score 10/10 on each quiz to unlock the next topic.',
         ),
         for (var i = 0; i < topics.length; i++)
           _TopicProgressTile(
             topic: topics[i],
             number: i + 1,
-            completed: study.isComplete(topics[i].id),
-            onTap: () => onOpen(topics[i]),
+            passed: study.hasPassed(topics[i].id),
+            onTap: study.canOpenTopic(topics[i].id)
+                ? () => onOpen(topics[i])
+                : null,
           ),
       ],
     );
@@ -96,14 +93,14 @@ class _TopicProgressTile extends StatelessWidget {
   const _TopicProgressTile({
     required this.topic,
     required this.number,
-    required this.completed,
+    required this.passed,
     required this.onTap,
   });
 
   final Topic topic;
   final int number;
-  final bool completed;
-  final VoidCallback onTap;
+  final bool passed;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -111,16 +108,16 @@ class _TopicProgressTile extends StatelessWidget {
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       leading: CircleAvatar(
-        backgroundColor: completed ? _mint : const Color(0xFFECE5FF),
-        foregroundColor: completed ? const Color(0xFF0C5943) : _violet,
-        child: completed ? const Icon(Icons.check) : Text('$number'),
+        backgroundColor: passed ? _mint : const Color(0xFFECE5FF),
+        foregroundColor: passed ? const Color(0xFF0C5943) : _violet,
+        child: passed ? const Icon(Icons.check) : Text('$number'),
       ),
       title: Text(
         topic.title,
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
-      subtitle: Text(topic.summary),
-      trailing: const Icon(Icons.chevron_right),
+      subtitle: Text(onTap == null ? 'Pass the previous quiz' : topic.summary),
+      trailing: Icon(onTap == null ? Icons.lock_outline : Icons.chevron_right),
     ),
   );
 }

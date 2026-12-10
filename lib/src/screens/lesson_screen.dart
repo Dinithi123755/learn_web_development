@@ -6,12 +6,12 @@ class _LessonScreen extends StatefulWidget {
     required this.topic,
     required this.nextTopic,
     required this.onOpen,
-    required this.onQuizzes,
+    required this.onQuiz,
   });
   final Topic topic;
   final Topic? nextTopic;
   final ValueChanged<Topic> onOpen;
-  final VoidCallback onQuizzes;
+  final VoidCallback onQuiz;
 
   @override
   State<_LessonScreen> createState() => _LessonScreenState();
@@ -28,7 +28,7 @@ class _LessonScreenState extends State<_LessonScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Topic completed. Your quiz is unlocked.'),
+          content: Text('Lesson completed. Your quiz is unlocked.'),
         ),
       );
     } catch (_) {
@@ -40,9 +40,10 @@ class _LessonScreenState extends State<_LessonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final completed = context.watch<StudyController>().isComplete(
-      widget.topic.id,
-    );
+    final study = context.watch<StudyController>();
+    final completed = study.isComplete(widget.topic.id);
+    final passed = study.hasPassed(widget.topic.id);
+    final next = widget.nextTopic;
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
       children: [
@@ -104,26 +105,34 @@ class _LessonScreenState extends State<_LessonScreen> {
           FilledButton.icon(
             onPressed: _saving ? null : _complete,
             icon: const Icon(Icons.check),
-            label: Text(_saving ? 'Saving…' : 'Mark topic complete'),
+            label: Text(_saving ? 'Saving…' : 'Complete lesson'),
           )
         else ...[
-          const Text(
-            'Topic completed. Quiz unlocked.',
-            style: TextStyle(
+          Text(
+            passed
+                ? 'Quiz passed with 10/10.'
+                : 'Lesson completed. Score 10/10 on the quiz to continue.',
+            style: const TextStyle(
               color: Color(0xFF0C5943),
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 10),
-          if (widget.nextTopic case final Topic next)
+          if (passed && next != null)
             FilledButton(
               onPressed: () => widget.onOpen(next),
               child: const Text('Next topic'),
             ),
-          OutlinedButton(
-            onPressed: widget.onQuizzes,
-            child: const Text('Go to quizzes'),
-          ),
+          if (passed)
+            OutlinedButton(
+              onPressed: widget.onQuiz,
+              child: const Text('Retake quiz'),
+            )
+          else
+            FilledButton(
+              onPressed: widget.onQuiz,
+              child: const Text('Start quiz'),
+            ),
         ],
       ],
     );
