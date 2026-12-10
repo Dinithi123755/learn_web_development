@@ -3,7 +3,7 @@
   "id": "web",
   "title": "How the Web Works",
   "summary": "Understand browsers and servers.",
-  "theory": "A browser uses a URL to locate a resource. DNS resolves the host name. The browser sends an HTTP request and receives a response with a status, headers and usually a body.",
+  "theory": "A browser uses a URL to locate a resource. DNS resolves the host name. The browser sends an HTTP request and receives a response with a status, headers and usually a body.\n\nA URL's host identifies the destination, while the path identifies the resource on that host. GET retrieves a resource. A response such as HTTP/1.1 404 Not Found carries the status 404, and Content-Type: text/html tells the browser how to interpret its body.",
   "example": "GET /courses HTTP/1.1\nHost: learn.example",
   "outcome": "The browser requests the course catalogue.",
   "questions": [
@@ -26,6 +26,86 @@
     ],
     "answer": 2,
     "explanation": "The response carries the result of processing the request."
+   },
+   {
+    "prompt": "What does the host part of a URL identify?",
+    "options": [
+     "The server name the browser should contact",
+     "The operation the server should perform",
+     "The type of file the server returns"
+    ],
+    "answer": 0,
+    "explanation": "The host identifies the destination for the request."
+   },
+   {
+    "prompt": "Which part of an HTTP response carries the returned page or data?",
+    "options": [
+     "The body",
+     "The status code",
+     "The request method"
+    ],
+    "answer": 0,
+    "explanation": "The body contains the resource or message returned by the server."
+   },
+   {
+    "prompt": "Given GET /courses HTTP/1.1, what resource is requested?",
+    "options": [
+     "/HTTP/1.1",
+     "/GET",
+     "/courses"
+    ],
+    "answer": 2,
+    "explanation": "The path follows the method in the request line."
+   },
+   {
+    "prompt": "In Host: learn.example, what is learn.example?",
+    "options": [
+     "The body format",
+     "The status message",
+     "The host name"
+    ],
+    "answer": 2,
+    "explanation": "The Host header names the site receiving the request."
+   },
+   {
+    "prompt": "In HTTP/1.1 404 Not Found, which part is the status code?",
+    "options": [
+     "404",
+     "1.1",
+     "Not Found"
+    ],
+    "answer": 0,
+    "explanation": "The three-digit number is the HTTP status code."
+   },
+   {
+    "prompt": "A server responds with Content-Type: text/html. What does this line describe?",
+    "options": [
+     "The address returned by DNS",
+     "The path the browser requested",
+     "The format of the response body"
+    ],
+    "answer": 2,
+    "explanation": "Content-Type tells the browser how to interpret the response body."
+   },
+   {
+    "prompt": "Which request should retrieve the page at /lessons?",
+    "options": [
+     "POST /lessons",
+     "DELETE /lessons",
+     "GET /lessons"
+    ],
+    "answer": 2,
+    "explanation": "GET requests a representation of the resource."
+   },
+   {
+    "prompt": "A browser cannot resolve a site name. What should you check first?",
+    "options": [
+     "The domain spelling and DNS lookup",
+     "The page heading level",
+     "The response body length"
+    ],
+    "answer": 0,
+    "explanation": "DNS must resolve the host before the browser can connect to that server."
    }
   ]
  },
@@ -33,7 +113,7 @@
   "id": "tools",
   "title": "Development Tools",
   "summary": "Use an editor, terminal and DevTools.",
-  "theory": "An editor changes source files. The terminal runs commands in a directory. DevTools can inspect the page, record requests and show JavaScript errors.",
+  "theory": "An editor changes source files. The terminal runs commands in a directory. DevTools can inspect the page, record requests and show JavaScript errors.\n\nUse Elements to inspect the page structure, Console to read script errors and Network to inspect requests. A JavaScript error reference such as app.js:12 points to line 12. To diagnose a request triggered by a button, open Network before reproducing the click. In a terminal, mkdir creates a directory and cd changes the working directory.",
   "example": "mkdir web-practice\ncd web-practice",
   "outcome": "The command creates and opens a project directory.",
   "questions": [
@@ -56,6 +136,86 @@
     ],
     "answer": 0,
     "explanation": "Later commands run in the chosen location."
+   },
+   {
+    "prompt": "Which tool is used to edit a project source file?",
+    "options": [
+     "A code editor",
+     "The browser Network panel",
+     "The terminal history viewer"
+    ],
+    "answer": 0,
+    "explanation": "A code editor is where you change and save source files."
+   },
+   {
+    "prompt": "Where should you look first for a JavaScript runtime error from a page?",
+    "options": [
+     "The browser Downloads list",
+     "The browser Bookmarks bar",
+     "The browser Console"
+    ],
+    "answer": 2,
+    "explanation": "The Console reports errors and messages from scripts."
+   },
+   {
+    "prompt": "What does mkdir web-practice create?",
+    "options": [
+     "A file called web-practice",
+     "A browser tab called web-practice",
+     "A directory called web-practice"
+    ],
+    "answer": 2,
+    "explanation": "mkdir creates a directory in the current folder."
+   },
+   {
+    "prompt": "After cd web-practice, where will mkdir assets create the folder?",
+    "options": [
+     "Next to web-practice",
+     "Inside the browser profile",
+     "Inside web-practice"
+    ],
+    "answer": 2,
+    "explanation": "Relative commands use the terminal's current directory."
+   },
+   {
+    "prompt": "The Console shows app.js:12 alongside an error. What does 12 identify?",
+    "options": [
+     "The HTTP status of the request",
+     "The number of failed requests",
+     "The source line linked to the error"
+    ],
+    "answer": 2,
+    "explanation": "A filename followed by a number points to a line in that source file."
+   },
+   {
+    "prompt": "The Network panel shows GET /logo.png with status 404. What does it show?",
+    "options": [
+     "The image downloaded successfully",
+     "The JavaScript file failed to compile",
+     "The requested image was not found"
+    ],
+    "answer": 2,
+    "explanation": "404 means the server could not find the requested resource."
+   },
+   {
+    "prompt": "You want to inspect the HTML behind a visible heading. Which panel fits?",
+    "options": [
+     "Network",
+     "Elements or Inspector",
+     "Console history"
+    ],
+    "answer": 1,
+    "explanation": "Elements shows the DOM and lets you select rendered elements."
+   },
+   {
+    "prompt": "A network error appears only after clicking a button. How can you inspect the request?",
+    "options": [
+     "Open Network, then click the button and select the new request",
+     "Edit project files before reproducing the issue",
+     "Search the download history for the button label"
+    ],
+    "answer": 0,
+    "explanation": "Recording the action allows you to inspect the request it actually sends."
    }
   ]
  },
@@ -63,7 +223,7 @@
   "id": "html",
   "title": "HTML Page Structure",
   "summary": "Structure a page with meaningful elements.",
-  "theory": "HTML assigns meaning to the content. A heading introduces a section, a link navigates, and a button triggers an action. Semantic landmarks identify major parts of a page.",
+  "theory": "HTML assigns meaning to the content. A heading introduces a section, a link navigates, and a button triggers an action. Semantic landmarks identify major parts of a page.\n\nAn anchor's href gives its destination, and the text between its tags gives its label. Close nested elements from the inside out. Use a heading such as h2 to describe a section and a native button to trigger an action such as saving a draft.",
   "example": "<main>\n  <h1>Course catalogue</h1>\n  <a href=\"/courses\">Browse courses</a>\n</main>",
   "outcome": "The browser displays a heading and a navigation link.",
   "questions": [
@@ -86,6 +246,86 @@
     ],
     "answer": 1,
     "explanation": "An anchor with an href creates a link."
+   },
+   {
+    "prompt": "Which element is designed to trigger an action?",
+    "options": [
+     "h1",
+     "main",
+     "button"
+    ],
+    "answer": 2,
+    "explanation": "A button represents an action such as saving a form."
+   },
+   {
+    "prompt": "What is the role of a heading in a document?",
+    "options": [
+     "Introduce a section of content",
+     "Define where links navigate",
+     "Group the contents of an image file"
+    ],
+    "answer": 0,
+    "explanation": "Headings describe the structure and purpose of sections."
+   },
+   {
+    "prompt": "What displays as the text of <a href=\"/courses\">Browse courses</a>?",
+    "options": [
+     "/courses",
+     "Browse courses",
+     "href"
+    ],
+    "answer": 1,
+    "explanation": "The text between the tags is the link's visible label."
+   },
+   {
+    "prompt": "Where does <a href=\"/courses\">Browse courses</a> navigate?",
+    "options": [
+     "/courses",
+     "/Browse courses",
+     "/main"
+    ],
+    "answer": 0,
+    "explanation": "The href attribute gives the target."
+   },
+   {
+    "prompt": "Which element is the heading in <main><h1>Catalogue</h1></main>?",
+    "options": [
+     "h1",
+     "main",
+     "Catalogue"
+    ],
+    "answer": 0,
+    "explanation": "The h1 tag marks its content as a top-level heading."
+   },
+   {
+    "prompt": "What is wrong with <main><h1>Courses</main></h1>?",
+    "options": [
+     "The inner h1 should close before main",
+     "The main element cannot contain a heading",
+     "The heading must follow an anchor"
+    ],
+    "answer": 0,
+    "explanation": "Nested elements close in reverse order of opening."
+   },
+   {
+    "prompt": "A control saves a draft on the current page. Which markup fits?",
+    "options": [
+     "<h2>Save draft</h2>",
+     "<main>Save draft</main>",
+     "<button type=\"button\">Save draft</button>"
+    ],
+    "answer": 2,
+    "explanation": "A native button gives the control the right semantics for an action."
+   },
+   {
+    "prompt": "Which markup gives a new catalogue section a heading?",
+    "options": [
+     "<section><button>Popular courses</button></section>",
+     "<section><main>Popular courses</main></section>",
+     "<section><h2>Popular courses</h2></section>"
+    ],
+    "answer": 2,
+    "explanation": "A heading describes the new section and helps users navigate it."
    }
   ]
  },
@@ -93,7 +333,7 @@
   "id": "css",
   "title": "CSS Styling",
   "summary": "Apply styles and understand spacing.",
-  "theory": "Selectors identify elements for styling. The box model describes content, padding, border and margin. Padding adds space inside the border, and margin adds space outside.",
+  "theory": "Selectors identify elements for styling. The box model describes content, padding, border and margin. Padding adds space inside the border, and margin adds space outside.\n\nUse .name to match a class and #name to match an ID. A single value such as padding: 12px applies to all four sides. The border surrounds the content and padding. Margin creates space outside that border.",
   "example": " .course-card {\n   padding: 16px;\n   border: 1px solid #ddd;\n   margin-block: 12px;\n }",
   "outcome": "The card gains padding, a border and vertical spacing.",
   "questions": [
@@ -116,6 +356,86 @@
     ],
     "answer": 2,
     "explanation": "A period starts a class selector."
+   },
+   {
+    "prompt": "What adds space outside an element's border?",
+    "options": [
+     "Padding",
+     "Margin",
+     "Content"
+    ],
+    "answer": 1,
+    "explanation": "Margin sits outside the border."
+   },
+   {
+    "prompt": "What does a CSS selector describe?",
+    "options": [
+     "The position of a file on disk",
+     "The order in which a browser downloads images",
+     "Which elements a rule applies to"
+    ],
+    "answer": 2,
+    "explanation": "A selector picks the elements to style."
+   },
+   {
+    "prompt": "What does padding: 12px add?",
+    "options": [
+     "12 pixels outside the border",
+     "12 pixels of space inside each edge",
+     "A 12-pixel border"
+    ],
+    "answer": 1,
+    "explanation": "A single padding value sets all four inner sides."
+   },
+   {
+    "prompt": "Which property changes the colour of the text in .course-card { color: navy; }?",
+    "options": [
+     "color",
+     "border",
+     "padding"
+    ],
+    "answer": 0,
+    "explanation": "The color property sets the foreground text colour."
+   },
+   {
+    "prompt": "Which selector targets id=\"intro\"?",
+    "options": [
+     "#intro",
+     ".intro",
+     "intro"
+    ],
+    "answer": 0,
+    "explanation": "A hash prefix selects an element by its ID."
+   },
+   {
+    "prompt": "What box-model part does border: 1px solid gray set?",
+    "options": [
+     "The line around the padding and content",
+     "The space between neighbouring elements",
+     "The line spacing inside the text"
+    ],
+    "answer": 0,
+    "explanation": "A border surrounds the padding and content."
+   },
+   {
+    "prompt": "Two cards touch. Which property can add outside space around each card?",
+    "options": [
+     "padding",
+     "font-size",
+     "margin"
+    ],
+    "answer": 2,
+    "explanation": "Margin creates outer space between cards."
+   },
+   {
+    "prompt": "A card's content touches its existing border. What should you increase?",
+    "options": [
+     "padding",
+     "margin",
+     "border-width"
+    ],
+    "answer": 0,
+    "explanation": "Padding moves the content away from the border."
    }
   ]
  },
@@ -123,7 +443,7 @@
   "id": "layout",
   "title": "CSS Layout",
   "summary": "Arrange components using Flexbox and Grid.",
-  "theory": "Flexbox lays out elements along a row or column. Grid defines tracks that can control rows and columns together. Choose the layout based on the arrangement you need.",
+  "theory": "Flexbox lays out elements along a row or column. Grid defines tracks that can control rows and columns together. Choose the layout based on the arrangement you need.\n\nWith display: flex, flex-direction: row lays items out horizontally on a left-to-right page. flex-wrap: wrap lets items move onto another line. In Grid, grid-template-columns: 1fr 1fr creates two equal flexible tracks. Use gap to put space between items or tracks.",
   "example": " .cards {\n   display: flex;\n   flex-direction: column;\n   gap: 12px;\n }",
   "outcome": "Cards appear vertically with 12 pixels between them.",
   "questions": [
@@ -146,6 +466,86 @@
     ],
     "answer": 0,
     "explanation": "Grid defines tracks across two axes."
+   },
+   {
+    "prompt": "What does Flexbox arrange its items along?",
+    "options": [
+     "The page title and fragment identifier",
+     "A list of matching media queries",
+     "A main axis such as a row or column"
+    ],
+    "answer": 2,
+    "explanation": "Flexbox lays out a set of items along a main axis."
+   },
+   {
+    "prompt": "In Grid, what is a track?",
+    "options": [
+     "A group of linked stylesheets",
+     "The outer space around a box",
+     "A row or column of the grid"
+    ],
+    "answer": 2,
+    "explanation": "Rows and columns are the grid's tracks."
+   },
+   {
+    "prompt": "What does display: grid; grid-template-columns: 1fr 1fr; define?",
+    "options": [
+     "Two equally sized flexible columns",
+     "One column and one row",
+     "Two fixed one-pixel columns"
+    ],
+    "answer": 0,
+    "explanation": "Both columns receive an equal fraction of available space."
+   },
+   {
+    "prompt": "What does display: flex; flex-direction: row; do in a left-to-right page?",
+    "options": [
+     "Lays children out horizontally",
+     "Stacks children vertically",
+     "Creates two fixed grid tracks"
+    ],
+    "answer": 0,
+    "explanation": "The row main axis follows the inline direction."
+   },
+   {
+    "prompt": "What does gap: 16px set on a grid?",
+    "options": [
+     "16 pixels around the outside of the grid",
+     "16 pixels between adjacent tracks",
+     "The minimum width of a column"
+    ],
+    "answer": 1,
+    "explanation": "Gap controls the spaces between rows or columns."
+   },
+   {
+    "prompt": "A flex container should wrap crowded items onto another line. Which rule is missing?",
+    "options": [
+     "flex-direction: row;",
+     "grid-template-rows: wrap;",
+     "flex-wrap: wrap;"
+    ],
+    "answer": 2,
+    "explanation": "Flex wrapping allows additional lines when items do not fit."
+   },
+   {
+    "prompt": "Which layout would you choose for cards that must align in rows and columns?",
+    "options": [
+     "An inline span for every card",
+     "CSS Grid",
+     "A single non-wrapping flex row"
+    ],
+    "answer": 1,
+    "explanation": "Grid can control row and column tracks together."
+   },
+   {
+    "prompt": "A toolbar should put controls in one row with a gap. Which pair fits?",
+    "options": [
+     "display: block; gap: 8px;",
+     "display: flex; gap: 8px;",
+     "display: inline; margin: 0;"
+    ],
+    "answer": 1,
+    "explanation": "Flexbox lays the controls out in a row by default, and gap separates them."
    }
   ]
  },
@@ -153,7 +553,7 @@
   "id": "responsive",
   "title": "Responsive Design",
   "summary": "Adapt layouts to changing screen widths.",
-  "theory": "Start with a layout that fits a narrow screen. Media queries apply additional layout rules when there is enough space. Flexible columns keep content comfortably within the viewport.",
+  "theory": "Start with a layout that fits a narrow screen. Media queries apply additional layout rules when there is enough space. Flexible columns keep content comfortably within the viewport.\n\nA min-width query matches when the viewport reaches or exceeds its value. A fixed 900px-wide element may overflow a 360px screen. Use max-width: 100% and height: auto to let an image shrink without distorting it. Inspect the layout at narrow and wide widths.",
   "example": " .cards { display: grid; gap: 1rem; }\n @media (min-width: 48rem) {\n   .cards { grid-template-columns: 1fr 1fr; }\n }",
   "outcome": "The layout changes to two columns at the breakpoint.",
   "questions": [
@@ -176,6 +576,86 @@
     ],
     "answer": 1,
     "explanation": "It reduces the amount of horizontal space needed."
+   },
+   {
+    "prompt": "What is the purpose of a responsive layout?",
+    "options": [
+     "Give every device the same physical dimensions",
+     "Keep content usable across viewport sizes",
+     "Load a different HTML file at every width"
+    ],
+    "answer": 1,
+    "explanation": "Responsive rules adapt the presentation to available space."
+   },
+   {
+    "prompt": "What can flexible columns do when available space changes?",
+    "options": [
+     "Resize to fit the available space",
+     "Change the page's URL",
+     "Disable media queries"
+    ],
+    "answer": 0,
+    "explanation": "Flexible tracks can grow or shrink with their container."
+   },
+   {
+    "prompt": "Does @media (min-width: 720px) apply at a viewport width of 800px?",
+    "options": [
+     "No, 800 is above the maximum",
+     "Yes, 800 meets the minimum",
+     "Only when the display is a touchscreen"
+    ],
+    "answer": 1,
+    "explanation": "min-width is inclusive and matches at 720px and above."
+   },
+   {
+    "prompt": "With one column by default and two under @media (min-width: 720px), what shows at 500px?",
+    "options": [
+     "Two columns",
+     "No columns",
+     "One column"
+    ],
+    "answer": 2,
+    "explanation": "At 500px the media query does not match, so the base rule remains."
+   },
+   {
+    "prompt": "What does img { max-width: 100%; height: auto; } help an image do?",
+    "options": [
+     "Grow past the container at every size",
+     "Shrink to fit while keeping its aspect ratio",
+     "Stay at a fixed width and height"
+    ],
+    "answer": 1,
+    "explanation": "max-width limits the width and auto height preserves proportions."
+   },
+   {
+    "prompt": "Why can width: 900px cause a layout problem on a 360px screen?",
+    "options": [
+     "The element always shrinks to 360px",
+     "The element can overflow horizontally",
+     "The browser applies min-width automatically"
+    ],
+    "answer": 1,
+    "explanation": "A fixed width can exceed the viewport."
+   },
+   {
+    "prompt": "A course list needs one column on phones and two when there is room. What fits?",
+    "options": [
+     "Force two columns at every viewport width",
+     "Start with one column and add two in a min-width media query",
+     "Set the page width to a fixed desktop size"
+    ],
+    "answer": 1,
+    "explanation": "A mobile-first base rule keeps the narrow layout usable."
+   },
+   {
+    "prompt": "A page looks cramped only at narrow widths. What should you check first?",
+    "options": [
+     "Test smaller viewports and inspect fixed-width elements",
+     "Increase the default browser zoom for everyone",
+     "Replace every media query with a desktop breakpoint"
+    ],
+    "answer": 0,
+    "explanation": "Viewing the failing range and checking element widths exposes overflow."
    }
   ]
  },
@@ -183,7 +663,7 @@
   "id": "javascript",
   "title": "JavaScript Fundamentals",
   "summary": "Use values, decisions, arrays and functions.",
-  "theory": "Functions let you reuse a calculation or decision. Arrays collect related values. Conditions let a function make a different choice depending on its input.",
+  "theory": "Functions let you reuse a calculation or decision. Arrays collect related values. Conditions let a function make a different choice depending on its input.\n\nArrays start at index 0, and length counts their elements. A comparison such as n > 0 returns a Boolean. A function's parameters supply its inputs and return gives its output. Use functions for reusable rules and arrays for values that need to stay in order.",
   "example": "function canEnrol(seats) {\n  return seats > 0;\n}\nconsole.log(canEnrol(0));",
   "outcome": "The console shows false because no seats are available.",
   "questions": [
@@ -206,6 +686,86 @@
     ],
     "answer": 2,
     "explanation": "Arrays keep values in sequence."
+   },
+   {
+    "prompt": "What is one purpose of a JavaScript function?",
+    "options": [
+     "Assign styles to every element automatically",
+     "Store unrelated files on a server",
+     "Reuse a named calculation or decision"
+    ],
+    "answer": 2,
+    "explanation": "Functions group behaviour so it can be called for different inputs."
+   },
+   {
+    "prompt": "What does a condition let a function do?",
+    "options": [
+     "Choose an action based on input",
+     "Only return text values",
+     "Ignore the values passed to it"
+    ],
+    "answer": 0,
+    "explanation": "Conditions allow behaviour to change based on a test."
+   },
+   {
+    "prompt": "What is returned by function hasSeats(n) { return n > 0; } when n is 0?",
+    "options": [
+     "true",
+     "false",
+     "0"
+    ],
+    "answer": 1,
+    "explanation": "Zero is not greater than zero, so the comparison returns false."
+   },
+   {
+    "prompt": "What is the value of ['HTML', 'CSS'][1]?",
+    "options": [
+     "'HTML'",
+     "'CSS'",
+     "undefined"
+    ],
+    "answer": 1,
+    "explanation": "Arrays are zero-indexed, so index 1 is the second element."
+   },
+   {
+    "prompt": "What is [10, 20, 30].length?",
+    "options": [
+     "2",
+     "3",
+     "30"
+    ],
+    "answer": 1,
+    "explanation": "length counts the elements in the array."
+   },
+   {
+    "prompt": "What is returned by function price(n) { return n * 5; } when n is 2?",
+    "options": [
+     "7",
+     "10",
+     "5"
+    ],
+    "answer": 1,
+    "explanation": "The return expression multiplies the argument by five."
+   },
+   {
+    "prompt": "You need to reuse a total calculation in two screens. What should you create?",
+    "options": [
+     "A function that takes the needed values and returns the total",
+     "Two copies of the same calculation with fixed inputs",
+     "A string containing both page names"
+    ],
+    "answer": 0,
+    "explanation": "A parameterised function keeps the rule in one place."
+   },
+   {
+    "prompt": "You need to keep lesson titles in display order. What should you choose?",
+    "options": [
+     "One Boolean flag",
+     "A function with no return value",
+     "An array of titles"
+    ],
+    "answer": 2,
+    "explanation": "An array keeps values in a defined order."
    }
   ]
  },
@@ -213,7 +773,7 @@
   "id": "dom",
   "title": "DOM and Events",
   "summary": "Update the page in response to user actions.",
-  "theory": "The DOM exposes page elements to JavaScript. An event listener runs when its event occurs. Use textContent to update plain text.",
+  "theory": "The DOM exposes page elements to JavaScript. An event listener runs when its event occurs. Use textContent to update plain text.\n\nquerySelector returns the first matching element, or null if there is no match. A selector beginning with # refers to an ID. In addEventListener('click', save), click is the event and save is the callback. Assign textContent when the content should be plain text.",
   "example": "const button = document.querySelector('#open');\nbutton.addEventListener('click', () => {\n  document.querySelector('#status').textContent = 'Menu opened';\n});",
   "outcome": "A click changes the status message.",
   "questions": [
@@ -236,6 +796,86 @@
     ],
     "answer": 0,
     "explanation": "The callback listens for the click event."
+   },
+   {
+    "prompt": "What does the DOM expose to JavaScript?",
+    "options": [
+     "Only the stylesheets for the page",
+     "The server's file directory",
+     "The page as a tree of elements and other nodes"
+    ],
+    "answer": 2,
+    "explanation": "The DOM is a structured representation of the page."
+   },
+   {
+    "prompt": "What is the purpose of an event listener?",
+    "options": [
+     "Run code when a specified event occurs",
+     "Make every element visible immediately",
+     "Fetch a stylesheet before a click"
+    ],
+    "answer": 0,
+    "explanation": "An event listener connects an event to a callback."
+   },
+   {
+    "prompt": "What does document.querySelector('#status') look for?",
+    "options": [
+     "All elements with class=\"status\"",
+     "Any node containing the word status",
+     "The first element with id=\"status\""
+    ],
+    "answer": 2,
+    "explanation": "The hash selects an ID, and querySelector returns the first match."
+   },
+   {
+    "prompt": "After status.textContent = 'Saved', what does the selected element display?",
+    "options": [
+     "The tag name status",
+     "Saved",
+     "true"
+    ],
+    "answer": 1,
+    "explanation": "Assigning textContent replaces the element's text."
+   },
+   {
+    "prompt": "Which event does button.addEventListener('click', save) listen for?",
+    "options": [
+     "save",
+     "load",
+     "click"
+    ],
+    "answer": 2,
+    "explanation": "The first argument names the event and the second is the callback."
+   },
+   {
+    "prompt": "Why would document.querySelector('#missing').textContent throw if there is no matching element?",
+    "options": [
+     "querySelector returns null",
+     "A hash cannot select an ID",
+     "textContent works only on buttons"
+    ],
+    "answer": 0,
+    "explanation": "Check for a matching node before setting a property."
+   },
+   {
+    "prompt": "A status element should show a user-entered string as plain text. Which update fits?",
+    "options": [
+     "message.textContent = value;",
+     "message.id = value;",
+     "message.className = value;"
+    ],
+    "answer": 0,
+    "explanation": "textContent sets visible text without interpreting markup."
+   },
+   {
+    "prompt": "A button should show feedback after it is clicked. Which approach fits?",
+    "options": [
+     "Execute the feedback function on page load",
+     "Change the document title whenever CSS loads",
+     "Register a click listener that updates a status element"
+    ],
+    "answer": 2,
+    "explanation": "The listener runs the update in response to that click."
    }
   ]
  },
@@ -243,7 +883,7 @@
   "id": "git",
   "title": "Git and Version Control",
   "summary": "Record changes and work on branches.",
-  "theory": "A commit records a snapshot of staged project changes. A branch lets a change develop separately. Merging brings work back together.",
+  "theory": "A commit records a snapshot of staged project changes. A branch lets a change develop separately. Merging brings work back together.\n\ngit status shows work in the working tree and staging area. git add selects changes for the next local git commit. A commit may include several files for one feature. git push uploads commits to a remote repository.",
   "example": "git switch -c add-course-form\ngit add course.html\ngit commit -m \"Add course form\"",
   "outcome": "A commit records the form work on the feature branch.",
   "questions": [
@@ -266,6 +906,86 @@
     ],
     "answer": 1,
     "explanation": "A branch lets work develop without changing the main branch."
+   },
+   {
+    "prompt": "What happens when two compatible lines of development are merged?",
+    "options": [
+     "Git deletes both branches and their commits",
+     "Git automatically uploads every file",
+     "Git combines work from the branches"
+    ],
+    "answer": 2,
+    "explanation": "A merge integrates changes from separate histories."
+   },
+   {
+    "prompt": "What is the staging area used for?",
+    "options": [
+     "Storing GitHub passwords",
+     "Renaming remote branches",
+     "Selecting changes to include in the next commit"
+    ],
+    "answer": 2,
+    "explanation": "Staging prepares a selected set of changes for a commit."
+   },
+   {
+    "prompt": "What does git status report?",
+    "options": [
+     "The state of tracked and untracked changes",
+     "The application's live error logs",
+     "The list of GitHub accounts in the browser"
+    ],
+    "answer": 0,
+    "explanation": "Status shows changes in the working tree and staging area."
+   },
+   {
+    "prompt": "What does git add lib/app.dart do?",
+    "options": [
+     "Stages the current change to that path",
+     "Uploads that file to GitHub",
+     "Commits every modified file immediately"
+    ],
+    "answer": 0,
+    "explanation": "git add prepares changes for the next commit."
+   },
+   {
+    "prompt": "What does git commit -m \"Fix quiz result\" do?",
+    "options": [
+     "Creates a local commit from staged changes",
+     "Copies every local file to the remote repository",
+     "Creates a branch named Fix quiz result"
+    ],
+    "answer": 0,
+    "explanation": "git commit records staged changes with the supplied message."
+   },
+   {
+    "prompt": "What does git push send to the configured remote?",
+    "options": [
+     "Untracked files that have never been committed",
+     "Local commits for the branch being pushed",
+     "Changes that exist only in an editor buffer"
+    ],
+    "answer": 1,
+    "explanation": "A push transfers committed Git history."
+   },
+   {
+    "prompt": "You changed two files for the same feature. How should you record the change?",
+    "options": [
+     "Create an unrelated branch for each line changed",
+     "Push the unstaged files separately",
+     "Stage both, then make one descriptive commit"
+    ],
+    "answer": 2,
+    "explanation": "One commit can record a coherent feature across several files."
+   },
+   {
+    "prompt": "You want to experiment while keeping the main branch steady. What should you do?",
+    "options": [
+     "Create a branch before changing the feature",
+     "Delete the project's Git metadata",
+     "Stage the entire repository again every time"
+    ],
+    "answer": 0,
+    "explanation": "A branch lets the experimental work develop separately."
    }
   ]
  },
@@ -273,7 +993,7 @@
   "id": "accessibility",
   "title": "Web Accessibility",
   "summary": "Support different inputs and assistive tools.",
-  "theory": "Name inputs with labels, keep interactive controls reachable by keyboard and use native controls when possible. Meaningful images need helpful alternative text.",
+  "theory": "Name inputs with labels, keep interactive controls reachable by keyboard and use native controls when possible. Meaningful images need helpful alternative text.\n\nThe for value on a label must match the input's id. A native button exposes button semantics and responds to keyboard interaction. Make keyboard focus visible, provide helpful alt text for meaningful images and test whether the whole form can be used with only the keyboard.",
   "example": "<label for=\"email\">Email address</label>\n<input id=\"email\" type=\"email\">",
   "outcome": "The label names the input and can focus it.",
   "questions": [
@@ -296,6 +1016,86 @@
     ],
     "answer": 2,
     "explanation": "Keyboard access supports people who do not use a mouse."
+   },
+   {
+    "prompt": "Why use a native button for an action?",
+    "options": [
+     "It makes the page use a single font",
+     "It has built-in keyboard and accessibility behaviour",
+     "It gives an image alternative text automatically"
+    ],
+    "answer": 1,
+    "explanation": "Native buttons already expose a role and standard interaction."
+   },
+   {
+    "prompt": "What should alternative text communicate for a meaningful image?",
+    "options": [
+     "Its exact file size",
+     "Every colour in the design",
+     "Its purpose or relevant information"
+    ],
+    "answer": 2,
+    "explanation": "Useful alternative text conveys what the image contributes in context."
+   },
+   {
+    "prompt": "Which input is associated with <label for=\"email\">Email</label>?",
+    "options": [
+     "<input name=\"email\">",
+     "<input id=\"email\">",
+     "<input class=\"email\">"
+    ],
+    "answer": 1,
+    "explanation": "The label's for value must match an input's id."
+   },
+   {
+    "prompt": "What is missing from <img src=\"chart.png\"> if the chart is meaningful?",
+    "options": [
+     "A placeholder attribute",
+     "A for attribute",
+     "A helpful alt attribute"
+    ],
+    "answer": 2,
+    "explanation": "Alternative text describes pertinent information from the image."
+   },
+   {
+    "prompt": "Why is <div onclick=\"save()\">Save</div> insufficient as written?",
+    "options": [
+     "Only images can have click handlers",
+     "The browser always hides divs with click handlers",
+     "A plain div has no built-in button semantics or keyboard activation"
+    ],
+    "answer": 2,
+    "explanation": "Use a real button to get the standard role and keyboard behaviour."
+   },
+   {
+    "prompt": "What is the visible label in <button>Save draft</button>?",
+    "options": [
+     "button",
+     "Save draft",
+     "draft only"
+    ],
+    "answer": 1,
+    "explanation": "The button content identifies its action."
+   },
+   {
+    "prompt": "A user cannot tell which control has focus. What should you provide?",
+    "options": [
+     "A hidden label duplicated on each control",
+     "A visible focus indicator",
+     "An animation applied only to pointer hover"
+    ],
+    "answer": 1,
+    "explanation": "Visible focus helps keyboard users track where they are."
+   },
+   {
+    "prompt": "How should you test a form for keyboard access?",
+    "options": [
+     "Click through once with a mouse",
+     "Navigate and activate its controls using only the keyboard",
+     "Check only the colour of its background"
+    ],
+    "answer": 1,
+    "explanation": "Keyboard testing verifies reachability and use without a pointing device."
    }
   ]
  },
@@ -303,7 +1103,7 @@
   "id": "async",
   "title": "Asynchronous JavaScript",
   "summary": "Wait for an operation and manage failure.",
-  "theory": "Async functions return promises. await pauses an asynchronous function until a value arrives. Loading and error states tell the user what happened.",
+  "theory": "Async functions return promises. await pauses an asynchronous function until a value arrives. Loading and error states tell the user what happened.\n\nCalling an async function returns a promise, even when its return statement gives a plain value. await unwraps a fulfilled value and throws if the promise rejects, so a surrounding try/catch can handle failure. Show loading while waiting and offer a retry when an operation fails.",
   "example": "try {\n  const courses = await readCourses();\n  showCourses(courses);\n} catch (error) {\n  showError('Could not load courses');\n}",
   "outcome": "The interface displays data or an error message.",
   "questions": [
@@ -326,6 +1126,86 @@
     ],
     "answer": 0,
     "explanation": "A loading state explains the delay."
+   },
+   {
+    "prompt": "What does await do within an async function?",
+    "options": [
+     "Stops all activity in the browser tab",
+     "Waits for the value or error before continuing that function",
+     "Converts the function into a synchronous one"
+    ],
+    "answer": 1,
+    "explanation": "await suspends that function while other work can continue."
+   },
+   {
+    "prompt": "What does it mean when a promise rejects?",
+    "options": [
+     "The operation returned a successful value",
+     "The asynchronous operation reported a failure",
+     "The operation still has no result"
+    ],
+    "answer": 1,
+    "explanation": "A rejected promise carries a failure reason."
+   },
+   {
+    "prompt": "What value is assigned by const n = await Promise.resolve(5) inside an async function?",
+    "options": [
+     "A pending promise",
+     "5",
+     "undefined"
+    ],
+    "answer": 1,
+    "explanation": "await unwraps the successful value of the promise."
+   },
+   {
+    "prompt": "If await loadCourses() rejects inside try, which block can handle it?",
+    "options": [
+     "The CSS media query",
+     "The matching catch block",
+     "The next successful assignment"
+    ],
+    "answer": 1,
+    "explanation": "A rejected awaited promise throws at the await expression."
+   },
+   {
+    "prompt": "In async function count() { return 3; }, what does await count() produce?",
+    "options": [
+     "3",
+     "The word count",
+     "A Boolean"
+    ],
+    "answer": 0,
+    "explanation": "An async function wraps a returned value in a promise, which await then unwraps."
+   },
+   {
+    "prompt": "Why might showCourses(loadCourses()) receive a promise?",
+    "options": [
+     "showCourses always converts lists to promises",
+     "loadCourses is async and the call did not await it",
+     "The page has an HTTP cache"
+    ],
+    "answer": 1,
+    "explanation": "Calling an async function returns immediately with a promise."
+   },
+   {
+    "prompt": "A lesson is loading over a slow connection. How should the screen respond?",
+    "options": [
+     "Show a success message before receiving data",
+     "Show a loading state and replace it when data arrives",
+     "Render an unlabelled empty area indefinitely"
+    ],
+    "answer": 1,
+    "explanation": "A loading state explains why content has not appeared yet."
+   },
+   {
+    "prompt": "An async request fails. Which UI action is useful?",
+    "options": [
+     "Show the error and offer a retry",
+     "Keep the loading indicator active forever",
+     "Show the last operation as a confirmed success"
+    ],
+    "answer": 0,
+    "explanation": "A clear failure message and retry give the user a way to recover."
    }
   ]
  },
@@ -333,7 +1213,7 @@
   "id": "api",
   "title": "API Integration",
   "summary": "Read online data and handle unsuccessful responses.",
-  "theory": "Use fetch to request data. Check whether the HTTP response succeeded before you decode it. A server can return an error status even when the connection works.",
+  "theory": "Use fetch to request data. Check whether the HTTP response succeeded before you decode it. A server can return an error status even when the connection works.\n\nfetch uses GET unless a different method is set. response.ok is true for HTTP statuses 200 through 299; response.json() returns a promise for the parsed data. Treat a failed response as an error and a successful empty list as a separate empty state.",
   "example": "const response = await fetch('/api/courses');\nif (!response.ok) throw new Error('Could not load courses');\nconst courses = await response.json();",
   "outcome": "Successful JSON becomes data the page can display.",
   "questions": [
@@ -356,6 +1236,86 @@
     ],
     "answer": 1,
     "explanation": "The status tells you whether the request succeeded."
+   },
+   {
+    "prompt": "What is fetch used for?",
+    "options": [
+     "Making HTTP requests from JavaScript",
+     "Creating Git branches",
+     "Assigning CSS styles to elements"
+    ],
+    "answer": 0,
+    "explanation": "fetch sends a network request and returns a promise for its response."
+   },
+   {
+    "prompt": "What format does response.json() expect in the body?",
+    "options": [
+     "JSON",
+     "A CSS stylesheet",
+     "Raw image pixels"
+    ],
+    "answer": 0,
+    "explanation": "The method parses the response body as JSON."
+   },
+   {
+    "prompt": "What is response.ok for a response with status 404?",
+    "options": [
+     "true",
+     "undefined",
+     "false"
+    ],
+    "answer": 2,
+    "explanation": "ok is true for statuses from 200 through 299."
+   },
+   {
+    "prompt": "What method does fetch('/api/courses') use when no method option is supplied?",
+    "options": [
+     "POST",
+     "PATCH",
+     "GET"
+    ],
+    "answer": 2,
+    "explanation": "fetch uses GET by default."
+   },
+   {
+    "prompt": "Why use await response.json() instead of assigning response.json() directly to the records?",
+    "options": [
+     "The method changes the HTTP status",
+     "The parsing method returns a promise",
+     "The method returns a CSS selector"
+    ],
+    "answer": 1,
+    "explanation": "await gives you the parsed data once it is ready."
+   },
+   {
+    "prompt": "What does throw new Error('Request failed') do after a failed status check?",
+    "options": [
+     "Stops that flow and passes an error to a matching catcher",
+     "Retries the request automatically",
+     "Turns the HTTP status into 200"
+    ],
+    "answer": 0,
+    "explanation": "Throwing lets the caller or its catch block handle the failure."
+   },
+   {
+    "prompt": "The server returns an error page instead of course JSON. What should the UI do?",
+    "options": [
+     "Show a request error with a retry option",
+     "Display the raw page as course data",
+     "Mark the course list as successfully loaded"
+    ],
+    "answer": 0,
+    "explanation": "Handle the failed response before rendering data."
+   },
+   {
+    "prompt": "A successful API response gives an empty course list. What should the screen show?",
+    "options": [
+     "A network failure state",
+     "An empty state explaining that there are no courses",
+     "A loading spinner that never stops"
+    ],
+    "answer": 1,
+    "explanation": "An empty successful result is a valid state."
    }
   ]
  },
@@ -363,7 +1323,7 @@
   "id": "frontend",
   "title": "Frontend Architecture",
   "summary": "Separate page state, views and data access.",
-  "theory": "Reusable components display inputs and report actions. A store can keep shared state. A service can handle network requests so screens do not need to duplicate communication logic.",
+  "theory": "Reusable components display inputs and report actions. A store can keep shared state. A service can handle network requests so screens do not need to duplicate communication logic.\n\nPass display data such as a course title into a reusable component. A callback such as onSelect(course.id) sends the chosen ID back to the caller. Update shared state in one place so views agree, and use a service for requests that more than one screen needs.",
   "example": "Course page → Course store → Course API\nCourse page → Course card",
   "outcome": "The card renders data supplied by the page.",
   "questions": [
@@ -386,6 +1346,86 @@
     ],
     "answer": 2,
     "explanation": "A single state owner keeps views consistent."
+   },
+   {
+    "prompt": "Why use a reusable course card?",
+    "options": [
+     "Make every screen request the same data separately",
+     "Keep common display behaviour together across screens",
+     "Store backend secrets in one browser component"
+    ],
+    "answer": 1,
+    "explanation": "A component provides a consistent interface for repeated UI."
+   },
+   {
+    "prompt": "What is one responsibility of a frontend service?",
+    "options": [
+     "Set every page's heading size",
+     "Read and write data through an API",
+     "Choose the card's border radius"
+    ],
+    "answer": 1,
+    "explanation": "A service can isolate network and data access from presentation."
+   },
+   {
+    "prompt": "In CourseCard(title: course.title), where does the displayed title come from?",
+    "options": [
+     "A card-specific request to the server",
+     "The title of the current Git branch",
+     "The supplied course data"
+    ],
+    "answer": 2,
+    "explanation": "The caller passes the title into the component."
+   },
+   {
+    "prompt": "Two views read from the same courseStore. What does a shared update let them display?",
+    "options": [
+     "Only the value first loaded by each view",
+     "An automatic copy of the database schema",
+     "The same updated state"
+    ],
+    "answer": 2,
+    "explanation": "Both views can render the shared current state."
+   },
+   {
+    "prompt": "In api.getCourses(), which dependency owns the request logic?",
+    "options": [
+     "The card style",
+     "api",
+     "The rendered list item"
+    ],
+    "answer": 1,
+    "explanation": "The API service handles how course data is fetched."
+   },
+   {
+    "prompt": "A card calls onSelect(course.id) on a tap. What does that line pass to its caller?",
+    "options": [
+     "The identifier of the selected course",
+     "The card's CSS rules",
+     "A new remote database connection"
+    ],
+    "answer": 0,
+    "explanation": "The callback reports an action and the ID it applies to."
+   },
+   {
+    "prompt": "Which change keeps the request reusable across two screens?",
+    "options": [
+     "Copy the entire request into both build methods",
+     "Store the request inside the page heading",
+     "Put the request in one service both screens can call"
+    ],
+    "answer": 2,
+    "explanation": "A shared service keeps communication logic in one place."
+   },
+   {
+    "prompt": "The same course appears in two views. Where should its edited title be updated?",
+    "options": [
+     "In the shared course state",
+     "Only in the text widget of the screen used to edit it",
+     "In two unrelated local arrays"
+    ],
+    "answer": 0,
+    "explanation": "Shared state keeps both views consistent."
    }
   ]
  },
@@ -393,7 +1433,7 @@
   "id": "tooling",
   "title": "Packages and Build Tools",
   "summary": "Manage dependencies and prepare a release.",
-  "theory": "A package manifest describes dependencies. A lockfile records resolved versions. Linters report common code issues, and a build prepares browser assets.",
+  "theory": "A package manifest describes dependencies. A lockfile records resolved versions. Linters report common code issues, and a build prepares browser assets.\n\nIn an npm project, package.json declares dependencies and scripts. npm run build executes the build script, and package-lock.json tracks exact resolved versions. Keeping both files helps teammates install the same dependency versions. Running a linter can catch issues such as unused variables before the build.",
   "example": "Manifest → resolve → lockfile\nSource files → build → deployable assets",
   "outcome": "The recorded versions support reproducible installs.",
   "questions": [
@@ -416,6 +1456,86 @@
     ],
     "answer": 0,
     "explanation": "A linter examines code for problematic patterns."
+   },
+   {
+    "prompt": "What does a package manifest usually describe?",
+    "options": [
+     "All network requests made by the app",
+     "Each user's browser history",
+     "Project dependencies and available scripts"
+    ],
+    "answer": 2,
+    "explanation": "The manifest describes what packages and tasks a project uses."
+   },
+   {
+    "prompt": "What is one purpose of a production build?",
+    "options": [
+     "Change the project owner on GitHub",
+     "Create a different source language",
+     "Prepare assets for delivery to browsers"
+    ],
+    "answer": 2,
+    "explanation": "A build can bundle or optimise the app for distribution."
+   },
+   {
+    "prompt": "Which file usually declares npm scripts?",
+    "options": [
+     "package-lock.json",
+     "index.html",
+     "package.json"
+    ],
+    "answer": 2,
+    "explanation": "The manifest's scripts section declares command names."
+   },
+   {
+    "prompt": "What does npm run build run if a build script exists?",
+    "options": [
+     "All npm commands in alphabetical order",
+     "The command listed under the script named build",
+     "The development server by definition"
+    ],
+    "answer": 1,
+    "explanation": "npm run executes the named script from the manifest."
+   },
+   {
+    "prompt": "In a lockfile, what does version 2.4.3 identify for a package?",
+    "options": [
+     "The full set of versions the project can use",
+     "The version of the browser",
+     "The resolved version"
+    ],
+    "answer": 2,
+    "explanation": "A lockfile records concrete versions selected during resolution."
+   },
+   {
+    "prompt": "If a linter flags an unused variable, what should you inspect?",
+    "options": [
+     "Whether the network is down",
+     "Whether the backend database is full",
+     "Whether the variable serves a purpose or can be removed"
+    ],
+    "answer": 2,
+    "explanation": "A lint report points to a code issue for review."
+   },
+   {
+    "prompt": "What helps a teammate install the same versions in an npm app?",
+    "options": [
+     "Give the teammate your browser cache",
+     "Copy only the built web page",
+     "Commit both package.json and its lockfile"
+    ],
+    "answer": 2,
+    "explanation": "The files record dependencies and their resolved versions."
+   },
+   {
+    "prompt": "You want code issues checked before building. Which tool should run first?",
+    "options": [
+     "A static host's analytics panel",
+     "The project linter",
+     "The browser's bookmark manager"
+    ],
+    "answer": 1,
+    "explanation": "Running the linter before a build can surface source issues early."
    }
   ]
  },
@@ -423,7 +1543,7 @@
   "id": "storage",
   "title": "Browser Storage and Offline Use",
   "summary": "Store small values and serve cached resources.",
-  "theory": "localStorage holds string key-value pairs. IndexedDB can keep structured browser records. Service workers can serve resources cached during an earlier connected visit.",
+  "theory": "localStorage holds string key-value pairs. IndexedDB can keep structured browser records. Service workers can serve resources cached during an earlier connected visit.\n\nlocalStorage.getItem returns null for a missing key. To keep an array in localStorage, encode it with JSON.stringify and reconstruct it with JSON.parse. Use IndexedDB for structured records and show an offline fallback for pages or assets that have not been cached.",
   "example": "localStorage.setItem('theme', 'dark');\nconst savedTheme = localStorage.getItem('theme');",
   "outcome": "The setting can be read when the page opens again.",
   "questions": [
@@ -446,6 +1566,86 @@
     ],
     "answer": 1,
     "explanation": "An offline request needs data already available locally."
+   },
+   {
+    "prompt": "What kind of values does localStorage store directly?",
+    "options": [
+     "Open network connections",
+     "Strings",
+     "DOM elements"
+    ],
+    "answer": 1,
+    "explanation": "Convert structured data to a string if you need to save it in localStorage."
+   },
+   {
+    "prompt": "What makes an offline cached response possible?",
+    "options": [
+     "Saving a suitable resource during an earlier online visit",
+     "Deleting the browser cache when a request fails",
+     "Storing only the user's current URL in a heading"
+    ],
+    "answer": 0,
+    "explanation": "Offline access relies on a resource already kept on the device."
+   },
+   {
+    "prompt": "What does localStorage.getItem('theme') return if the key does not exist?",
+    "options": [
+     "An empty object",
+     "The string theme",
+     "null"
+    ],
+    "answer": 2,
+    "explanation": "Reading a missing key returns null."
+   },
+   {
+    "prompt": "What value is read after localStorage.setItem('theme', 'dark')?",
+    "options": [
+     "A Boolean true",
+     "The string dark",
+     "The string theme"
+    ],
+    "answer": 1,
+    "explanation": "setItem stores the supplied string under the chosen key."
+   },
+   {
+    "prompt": "How can an array be encoded before storing it with setItem?",
+    "options": [
+     "JSON.parse(array)",
+     "JSON.stringify(array)",
+     "array.length"
+    ],
+    "answer": 1,
+    "explanation": "JSON.stringify encodes the array as a string."
+   },
+   {
+    "prompt": "What does JSON.parse(savedText) do if savedText contains a valid JSON array?",
+    "options": [
+     "Deletes the saved data",
+     "Returns the equivalent JavaScript array",
+     "Sends it to the server"
+    ],
+    "answer": 1,
+    "explanation": "Parsing reconstructs the data represented by the JSON text."
+   },
+   {
+    "prompt": "An app needs to query many structured records while offline. Which browser storage fits?",
+    "options": [
+     "IndexedDB",
+     "A single element's title attribute",
+     "The address bar history"
+    ],
+    "answer": 0,
+    "explanation": "IndexedDB stores structured objects and can index records."
+   },
+   {
+    "prompt": "A user visits an uncached lesson while offline. What should the app communicate?",
+    "options": [
+     "The lesson must be downloaded when a connection is available",
+     "The lesson has loaded successfully",
+     "Every saved lesson was deleted"
+    ],
+    "answer": 0,
+    "explanation": "An offline fallback explains why that specific content is unavailable."
    }
   ]
  },
@@ -453,7 +1653,7 @@
   "id": "backend",
   "title": "Backend Development",
   "summary": "Route requests, apply rules and send responses.",
-  "theory": "A server routes requests by method and URL. It validates the supplied data, performs allowed actions and sends a useful status and response body.",
+  "theory": "A server routes requests by method and URL. It validates the supplied data, performs allowed actions and sends a useful status and response body.\n\nA route matches both method and path. GET /courses reads courses and POST /courses can create a new one. Use 201 when a resource is created, 400 for invalid input and 404 when a requested course does not exist. Validate required fields on the server before saving.",
   "example": "POST /api/courses\nValidate title → save course → return 201",
   "outcome": "A valid create request returns a success response.",
   "questions": [
@@ -476,6 +1676,86 @@
     ],
     "answer": 2,
     "explanation": "A route identifies a request handler."
+   },
+   {
+    "prompt": "What should a server send after handling a request?",
+    "options": [
+     "The browser's source folder",
+     "An appropriate status and response body when needed",
+     "Every record in the database"
+    ],
+    "answer": 1,
+    "explanation": "The response tells the client what happened and can return useful data."
+   },
+   {
+    "prompt": "Why should a route validate supplied data?",
+    "options": [
+     "To change the visual colour of forms",
+     "To reject invalid input before applying an action",
+     "To let the client choose any server action"
+    ],
+    "answer": 1,
+    "explanation": "Validation checks that incoming content meets the server's rules."
+   },
+   {
+    "prompt": "Which request matches a route registered as GET /courses?",
+    "options": [
+     "POST /courses",
+     "GET /courses",
+     "GET /courses/12"
+    ],
+    "answer": 1,
+    "explanation": "Both the method and route path are relevant."
+   },
+   {
+    "prompt": "What does POST /courses normally ask the backend to do?",
+    "options": [
+     "Download the stylesheet for courses",
+     "Create a course from the submitted data",
+     "Read all routes without changing data"
+    ],
+    "answer": 1,
+    "explanation": "The collection POST commonly creates a resource."
+   },
+   {
+    "prompt": "What does returning status 400 for a missing required title tell the client?",
+    "options": [
+     "The course was created",
+     "The web server accepted a delayed task",
+     "The submitted request needs correction"
+    ],
+    "answer": 2,
+    "explanation": "400 reports a problem with the client request."
+   },
+   {
+    "prompt": "Why return status 201 after successfully inserting a new course?",
+    "options": [
+     "It communicates that a resource was created",
+     "It says no server was available",
+     "It prevents the client from reading any response"
+    ],
+    "answer": 0,
+    "explanation": "201 indicates successful resource creation."
+   },
+   {
+    "prompt": "Where should a rule that course titles must be nonempty run?",
+    "options": [
+     "Only after the user has closed the browser",
+     "On the server before saving, even if the form checks it",
+     "Only in the stylesheet"
+    ],
+    "answer": 1,
+    "explanation": "The server must enforce validity for every incoming request."
+   },
+   {
+    "prompt": "A request asks to read a course ID that does not exist. Which response fits?",
+    "options": [
+     "201 with a new empty course",
+     "404 with an explanation",
+     "200 with another user's private record"
+    ],
+    "answer": 1,
+    "explanation": "404 communicates that the requested resource is missing."
    }
   ]
  },
@@ -483,7 +1763,7 @@
   "id": "database",
   "title": "Databases and Data Modelling",
   "summary": "Relate records and query them using keys.",
-  "theory": "A primary key identifies one row. A foreign key refers to a related record. Parameterised SQL separates input values from instructions.",
+  "theory": "A primary key identifies one row. A foreign key refers to a related record. Parameterised SQL separates input values from instructions.\n\nA lesson can reference its course with FOREIGN KEY (course_id) REFERENCES courses(id). A WHERE clause limits which rows are read or changed. Bind values for ? placeholders, and edit by primary key so duplicate titles do not target the wrong row.",
   "example": "SELECT title FROM lessons\nWHERE course_id = ?\nORDER BY position;",
   "outcome": "Lessons for a chosen course appear in order.",
   "questions": [
@@ -506,6 +1786,86 @@
     ],
     "answer": 0,
     "explanation": "The reference stores the ID of the related course."
+   },
+   {
+    "prompt": "Why model the relationship between courses and lessons?",
+    "options": [
+     "To make lesson IDs identical to course IDs",
+     "To turn all numeric values into strings",
+     "To associate each lesson with its parent course"
+    ],
+    "answer": 2,
+    "explanation": "Explicit links let you find the lessons belonging to a particular course."
+   },
+   {
+    "prompt": "What is the purpose of a parameterised SQL query?",
+    "options": [
+     "Make all tables use the same primary key",
+     "Replace relationships with page links",
+     "Bind values separately from the SQL instruction"
+    ],
+    "answer": 2,
+    "explanation": "Parameters let inputs be treated as values during execution."
+   },
+   {
+    "prompt": "What does SELECT title FROM courses WHERE id = ? return?",
+    "options": [
+     "The titles of courses with any ID",
+     "The table definition for lessons",
+     "The title for the course matching the bound ID"
+    ],
+    "answer": 2,
+    "explanation": "The WHERE clause restricts the result to the matching record."
+   },
+   {
+    "prompt": "What does PRIMARY KEY on courses.id require?",
+    "options": [
+     "Every course must have the same ID",
+     "All course titles must be numeric",
+     "Each course ID must uniquely identify its row"
+    ],
+    "answer": 2,
+    "explanation": "A primary key is a unique identifier for a row."
+   },
+   {
+    "prompt": "Where does FOREIGN KEY (course_id) REFERENCES courses(id) point?",
+    "options": [
+     "To the course_id column in the user's browser",
+     "To the name of the current database",
+     "To the id column in courses"
+    ],
+    "answer": 2,
+    "explanation": "The declaration establishes a reference from the child to the parent table."
+   },
+   {
+    "prompt": "What does UPDATE courses SET title = ? WHERE id = ? change?",
+    "options": [
+     "The ID of every course",
+     "The title of the course with the bound ID",
+     "The names of all the tables"
+    ],
+    "answer": 1,
+    "explanation": "The SET clause supplies the new value and WHERE identifies the target."
+   },
+   {
+    "prompt": "Two courses may have the same title. What should an edit use to find the correct course?",
+    "options": [
+     "The displayed title alone",
+     "The course's unique ID",
+     "Its position in the current list"
+    ],
+    "answer": 1,
+    "explanation": "Unique IDs continue to identify the same record when titles repeat or lists change."
+   },
+   {
+    "prompt": "A lesson must belong to an existing course. Which database rule supports this?",
+    "options": [
+     "A shared column width in both screens",
+     "A foreign key from the lesson to its parent course",
+     "A title prefix added in the browser"
+    ],
+    "answer": 1,
+    "explanation": "The database can enforce that the referenced parent exists."
    }
   ]
  },
@@ -513,7 +1873,7 @@
   "id": "rest",
   "title": "REST API Design",
   "summary": "Model resources and choose suitable HTTP methods.",
-  "theory": "Name routes after resources. Choose methods and response codes that express actions clearly. Use pagination when responses would otherwise contain large collections.",
+  "theory": "Name routes after resources. Choose methods and response codes that express actions clearly. Use pagination when responses would otherwise contain large collections.\n\nGET /courses/7 reads course 7. PATCH changes part of it and DELETE removes it. A successful operation with no response body can return 204. A query parameter such as page=2 can select a page from a collection without referring to course 2.",
   "example": "GET /api/courses/42\nPATCH /api/courses/42\nDELETE /api/courses/42",
   "outcome": "The path identifies one course and the methods express different actions.",
   "questions": [
@@ -536,6 +1896,86 @@
     ],
     "answer": 1,
     "explanation": "Pagination limits the records returned at once."
+   },
+   {
+    "prompt": "What should resource-oriented route names describe?",
+    "options": [
+     "The CSS classes used by a screen",
+     "The things an API exposes, such as courses",
+     "The names of the developers who wrote the code"
+    ],
+    "answer": 1,
+    "explanation": "Routes such as /courses identify resources, and the method describes the action."
+   },
+   {
+    "prompt": "What should an HTTP status express?",
+    "options": [
+     "The outcome of the request",
+     "The colour of the client interface",
+     "The database table's column types"
+    ],
+    "answer": 0,
+    "explanation": "A status gives clients a standard way to distinguish outcomes."
+   },
+   {
+    "prompt": "Which request retrieves course 7?",
+    "options": [
+     "GET /courses/7",
+     "DELETE /courses/7",
+     "POST /courses"
+    ],
+    "answer": 0,
+    "explanation": "GET retrieves a representation of the chosen resource."
+   },
+   {
+    "prompt": "What does DELETE /courses/7 ask the API to remove?",
+    "options": [
+     "The single course identified by 7",
+     "The seventh page of the course listing",
+     "The entire course collection"
+    ],
+    "answer": 0,
+    "explanation": "The identifier at the end selects the resource to remove."
+   },
+   {
+    "prompt": "What does page=2 request in GET /courses?page=2 if the API uses page numbers?",
+    "options": [
+     "The second page of results",
+     "The course with ID 2",
+     "Two new courses"
+    ],
+    "answer": 0,
+    "explanation": "The query parameter selects a page from the collection."
+   },
+   {
+    "prompt": "Which response is suitable after deleting a record successfully and returning no body?",
+    "options": [
+     "404 Not Found",
+     "400 Bad Request",
+     "204 No Content"
+    ],
+    "answer": 2,
+    "explanation": "204 describes a successful response with no content."
+   },
+   {
+    "prompt": "A client changes only a course title. Which request describes the change?",
+    "options": [
+     "PATCH /courses/7 with the new title",
+     "GET /courses/7 with the new title",
+     "DELETE /courses/7 with the old title"
+    ],
+    "answer": 0,
+    "explanation": "PATCH applies a partial change to an existing resource."
+   },
+   {
+    "prompt": "A course list may contain thousands of items. What should the API offer?",
+    "options": [
+     "One route that sends every record first",
+     "A separate API server for each course ID",
+     "A bounded page size and a way to request the next page"
+    ],
+    "answer": 2,
+    "explanation": "Pagination keeps each response smaller and lets the client fetch more as needed."
    }
   ]
  },
@@ -543,7 +1983,7 @@
   "id": "auth",
   "title": "Authentication and Authorisation",
   "summary": "Identify users and enforce access.",
-  "theory": "Authentication establishes who makes the request. Authorisation establishes if the identified user may perform its action. Verify ownership before returning private records.",
+  "theory": "Authentication establishes who makes the request. Authorisation establishes if the identified user may perform its action. Verify ownership before returning private records.\n\nUse a verified user ID when comparing ownership or filtering rows. Missing or invalid authentication commonly results in 401; a known user without the required permissions can receive 403. A sign-in screen helps a signed-out visitor authenticate, while the server protects private routes.",
   "example": "Read private note\nVerify identity → check ownership → send note",
   "outcome": "A user can read a note when access is allowed.",
   "questions": [
@@ -566,6 +2006,86 @@
     ],
     "answer": 2,
     "explanation": "Authorisation controls which resources can be accessed."
+   },
+   {
+    "prompt": "What does authorisation determine?",
+    "options": [
+     "The spelling of the user's display name",
+     "Whether the identified user can perform an action",
+     "Which browser is running the app"
+    ],
+    "answer": 1,
+    "explanation": "Authorisation evaluates permissions after identity is established."
+   },
+   {
+    "prompt": "Why check permissions on the server?",
+    "options": [
+     "The server can skip identity checks if the button is hidden",
+     "The UI framework stores all user roles securely",
+     "Every request must satisfy the same access rules"
+    ],
+    "answer": 2,
+    "explanation": "Server checks protect the action even when requests arrive outside the expected UI."
+   },
+   {
+    "prompt": "What does ownerId == user.id test when user is verified?",
+    "options": [
+     "Whether the record has a valid title",
+     "Whether the user is signed out",
+     "Whether the current user owns the record"
+    ],
+    "answer": 2,
+    "explanation": "The comparison checks ownership for the current identity."
+   },
+   {
+    "prompt": "What does status 401 indicate if a request lacks valid authentication?",
+    "options": [
+     "A signed-in user owns the requested note",
+     "The record was successfully created",
+     "The client has not supplied acceptable authentication"
+    ],
+    "answer": 2,
+    "explanation": "401 indicates missing or invalid authentication credentials."
+   },
+   {
+    "prompt": "An authenticated caller attempts an admin-only operation. What does a 403 response indicate?",
+    "options": [
+     "The authenticated caller lacks the required permission",
+     "The request created a new admin account",
+     "The request returned an empty successful result"
+    ],
+    "answer": 0,
+    "explanation": "403 indicates that the server refuses to allow the action."
+   },
+   {
+    "prompt": "Why apply WHERE owner_id = ? when listing a user's notes?",
+    "options": [
+     "It limits rows to the verified user's ID when that ID is bound",
+     "It checks that each note is longer than one line",
+     "It orders notes from newest to oldest"
+    ],
+    "answer": 0,
+    "explanation": "The ownership filter returns only records for that user."
+   },
+   {
+    "prompt": "Which ID should a server use when deciding if a user owns a note?",
+    "options": [
+     "The owner ID typed into an editable form field",
+     "Any ID in the most recent page visited",
+     "The verified identity from the current request"
+    ],
+    "answer": 2,
+    "explanation": "A client-supplied ID alone does not establish a user's identity."
+   },
+   {
+    "prompt": "A signed-out visitor opens a private notes page. What should the app offer?",
+    "options": [
+     "A public dump of all notes",
+     "An option that bypasses the permission check",
+     "A sign-in flow, while the API keeps the notes protected"
+    ],
+    "answer": 2,
+    "explanation": "The user needs to establish an identity before accessing private notes."
    }
   ]
  },
@@ -573,7 +2093,7 @@
   "id": "security",
   "title": "Web Security and Privacy",
   "summary": "Protect secrets and access to private data.",
-  "theory": "Use HTTPS, validate incoming data, keep service secrets on the backend and enforce access on each request. Collect information only when the app needs it.",
+  "theory": "Use HTTPS, validate incoming data, keep service secrets on the backend and enforce access on each request. Collect information only when the app needs it.\n\nHTTPS uses TLS to protect data in transit. Values shipped in browser JavaScript can be inspected, so put external service keys on the server and let the browser call your backend. Check ownership or permissions before returning private records, and collect only the personal data the feature needs.",
   "example": "Server configuration: private service secret\nClient response: approved public fields",
   "outcome": "A public response excludes private credentials.",
   "questions": [
@@ -596,6 +2116,86 @@
     ],
     "answer": 0,
     "explanation": "The server must enforce permissions regardless of the interface."
+   },
+   {
+    "prompt": "What does HTTPS protect during communication?",
+    "options": [
+     "Files already copied to an unlocked device",
+     "The visual design of the sign-in page",
+     "Data moving between the browser and server"
+    ],
+    "answer": 2,
+    "explanation": "HTTPS encrypts the connection in transit and verifies the server's identity."
+   },
+   {
+    "prompt": "What is the purpose of collecting only necessary information?",
+    "options": [
+     "Reduce the personal data the service needs to keep",
+     "Improve security by duplicating each record",
+     "Avoid making backups of code"
+    ],
+    "answer": 0,
+    "explanation": "Data minimisation reduces exposure and unnecessary collection."
+   },
+   {
+    "prompt": "A browser bundle contains a backend API secret. What is wrong?",
+    "options": [
+     "Visitors can read values shipped in public browser files",
+     "JavaScript bundles are only visible to the server",
+     "The secret becomes protected when the file is minified"
+    ],
+    "answer": 0,
+    "explanation": "Public client code is inspectable, so service secrets belong on the backend."
+   },
+   {
+    "prompt": "What should a server do if input validation fails before saving a record?",
+    "options": [
+     "Store it first and mark it secure",
+     "Send the value to an unrelated endpoint",
+     "Reject the invalid input and explain the problem"
+    ],
+    "answer": 2,
+    "explanation": "Validation keeps unacceptable data out of storage."
+   },
+   {
+    "prompt": "What does using https:// in an API URL request?",
+    "options": [
+     "An HTTP connection protected by TLS",
+     "A change in which user owns a record",
+     "A local database connection with no network"
+    ],
+    "answer": 0,
+    "explanation": "HTTPS uses TLS for the connection."
+   },
+   {
+    "prompt": "What is missing from an endpoint that returns a private note based on its ID alone?",
+    "options": [
+     "A new CSS rule for the returned note",
+     "A check that the current user may read it",
+     "An extra copy of the note in browser storage"
+    ],
+    "answer": 1,
+    "explanation": "Protect a record by checking permissions for every request."
+   },
+   {
+    "prompt": "A feedback form needs a message and a reply address. Which design follows data minimisation?",
+    "options": [
+     "Ask for the message and only the contact detail needed for a reply",
+     "Require a date of birth before sending any message",
+     "Collect all profile fields by default"
+    ],
+    "answer": 0,
+    "explanation": "Collect information in proportion to the feature's need."
+   },
+   {
+    "prompt": "A service needs to call an external API with a secret. What should the browser call?",
+    "options": [
+     "The external API with the secret embedded in JavaScript",
+     "Your backend endpoint, which uses the secret on the server",
+     "A public file containing the secret"
+    ],
+    "answer": 1,
+    "explanation": "A backend endpoint allows the service to use the credential without exposing it to users."
    }
   ]
  },
@@ -603,7 +2203,7 @@
   "id": "testing",
   "title": "Testing and Debugging",
   "summary": "Check expected behaviour at several levels.",
-  "theory": "Unit tests check focused logic. Integration tests check connections between parts. End-to-end tests check the user flow. Record input and an observable expected outcome.",
+  "theory": "Unit tests check focused logic. Integration tests check connections between parts. End-to-end tests check the user flow. Record input and an observable expected outcome.\n\nAn assertion compares actual and expected results, such as expecting sum(2, 3) to return 5. If a test expects 200 but receives 404, inspect which resource it requested. Reproduce an error with a focused fixture and assert the correct state. A retry test should also observe the second response.",
   "example": "Input: search CSS\nExpected: show courses whose names match CSS",
   "outcome": "The observed list can be compared with a specific expectation.",
   "questions": [
@@ -626,6 +2226,86 @@
     ],
     "answer": 1,
     "explanation": "A concrete expectation makes testing repeatable."
+   },
+   {
+    "prompt": "What does a unit test usually check?",
+    "options": [
+     "Every screen in a deployed user flow",
+     "A small piece of logic in isolation",
+     "The server's operating system updates"
+    ],
+    "answer": 1,
+    "explanation": "Unit tests focus on a function or another small behaviour."
+   },
+   {
+    "prompt": "What does an integration test check?",
+    "options": [
+     "Whether connected parts work together",
+     "Whether individual variable names are alphabetical",
+     "Whether every device has the same display size"
+    ],
+    "answer": 0,
+    "explanation": "Integration testing exercises interactions between parts of a system."
+   },
+   {
+    "prompt": "What condition passes expect(sum(2, 3)).toBe(5)?",
+    "options": [
+     "sum returns any number greater than 2",
+     "The function is listed in the project README",
+     "sum(2, 3) returns 5"
+    ],
+    "answer": 2,
+    "explanation": "The assertion compares the actual result to the expected value."
+   },
+   {
+    "prompt": "Which input reaches the empty case in if (items.length === 0)?",
+    "options": [
+     "['HTML']",
+     "['CSS', 'JS']",
+     "[]"
+    ],
+    "answer": 2,
+    "explanation": "An empty array has a length of zero."
+   },
+   {
+    "prompt": "An assertion expected 200 but received 404. What should you inspect first?",
+    "options": [
+     "The site's logo dimensions",
+     "The route and resource the test actually requested",
+     "The colour used for successful tests"
+    ],
+    "answer": 1,
+    "explanation": "404 suggests the route or resource was not found."
+   },
+   {
+    "prompt": "What does a test for retry need after simulating the first request failing?",
+    "options": [
+     "A second browser tab with the same failure",
+     "The exact same screenshot before the retry",
+     "A second response and an assertion about what the UI shows"
+    ],
+    "answer": 2,
+    "explanation": "The test needs to observe recovery after the next result."
+   },
+   {
+    "prompt": "Which check best covers a learner opening a lesson and finishing a quiz?",
+    "options": [
+     "A unit test of string length alone",
+     "An end-to-end test of the whole flow",
+     "A test that only opens the source editor"
+    ],
+    "answer": 1,
+    "explanation": "End-to-end coverage exercises the application from the user's perspective."
+   },
+   {
+    "prompt": "A bug occurs only with an empty API list. How should you prevent it returning?",
+    "options": [
+     "Delete the branch that reported it",
+     "Use a larger successful data set for every test",
+     "Add a regression test with an empty list and the expected empty state"
+    ],
+    "answer": 2,
+    "explanation": "A matching fixture captures the failure case and its intended behaviour."
    }
   ]
  },
@@ -633,7 +2313,7 @@
   "id": "performance",
   "title": "Performance and Discoverability",
   "summary": "Make content quick to use and easy to find.",
-  "theory": "Measure load behaviour before changes. Reduce heavy assets, use responsive images and keep clear titles and meaningful headings. Measure again after making an improvement.",
+  "theory": "Measure load behaviour before changes. Reduce heavy assets, use responsive images and keep clear titles and meaningful headings. Measure again after making an improvement.\n\nUse responsive image candidates with srcset, give images dimensions to reserve layout space and consider lazy loading for offscreen images. Measure before and after changes. A descriptive title and meaningful headings tell people and search engines what the page contains.",
   "example": "<img src=\"catalogue.webp\" loading=\"lazy\"\n     width=\"640\" height=\"360\" alt=\"Catalogue preview\">",
   "outcome": "Known image dimensions help the layout reserve space.",
   "questions": [
@@ -656,6 +2336,86 @@
     ],
     "answer": 2,
     "explanation": "Measurements show whether the user experience improved."
+   },
+   {
+    "prompt": "Why measure before changing a slow page?",
+    "options": [
+     "To decide which users can sign in",
+     "To make search engines rank it immediately",
+     "To establish a baseline for comparison"
+    ],
+    "answer": 2,
+    "explanation": "A baseline helps determine whether a later change improves the measured problem."
+   },
+   {
+    "prompt": "What does a clear HTML title help communicate?",
+    "options": [
+     "The subject or purpose of the page",
+     "The server's database login",
+     "The site's current bandwidth limit"
+    ],
+    "answer": 0,
+    "explanation": "A descriptive title helps people and search engines understand the page."
+   },
+   {
+    "prompt": "What does srcset help a browser choose?",
+    "options": [
+     "The API method used to send a form",
+     "A suitable image resource from several candidates",
+     "The password storage format"
+    ],
+    "answer": 1,
+    "explanation": "Responsive image candidates let the browser choose an appropriate resource."
+   },
+   {
+    "prompt": "What is the effect of loading=\"lazy\" on an offscreen image?",
+    "options": [
+     "The browser may defer fetching it until it is nearer view",
+     "The browser converts it to a stylesheet",
+     "The image is always fetched before the heading"
+    ],
+    "answer": 0,
+    "explanation": "Lazy loading can defer resources that are not immediately needed."
+   },
+   {
+    "prompt": "What space do width=\"640\" height=\"360\" help reserve before an image loads?",
+    "options": [
+     "A fixed square at all sizes",
+     "No space until the image finishes",
+     "Space that follows a 16:9 aspect ratio"
+    ],
+    "answer": 2,
+    "explanation": "The dimensions provide an aspect ratio for layout."
+   },
+   {
+    "prompt": "What does <title>Web Development Courses</title> describe?",
+    "options": [
+     "The document title",
+     "The source of the first image",
+     "The HTTP status code"
+    ],
+    "answer": 0,
+    "explanation": "The title names the document in places such as browser tabs."
+   },
+   {
+    "prompt": "A large hero photo is slowing a mobile page. What should you try and measure?",
+    "options": [
+     "Increase its original resolution everywhere",
+     "Add a second copy of the same file to the page",
+     "Serve a smaller suitable image to narrow screens"
+    ],
+    "answer": 2,
+    "explanation": "Reducing image data on narrow screens can improve loading time."
+   },
+   {
+    "prompt": "A lesson page needs to be easier to identify in search results. What should you improve?",
+    "options": [
+     "Replace the lesson name with an internal ID",
+     "Put all important content into an unlabelled image",
+     "Use a descriptive title and meaningful headings"
+    ],
+    "answer": 2,
+    "explanation": "Clear titles and headings communicate page meaning."
    }
   ]
  },
@@ -663,7 +2423,7 @@
   "id": "deployment",
   "title": "Deployment and Maintenance",
   "summary": "Publish a tested build and check key flows.",
-  "theory": "A deployment moves a build into an environment. Keep production configuration separate and verify important user actions afterwards. Logs help investigate issues on the host.",
+  "theory": "A deployment moves a build into an environment. Keep production configuration separate and verify important user actions afterwards. Logs help investigate issues on the host.\n\nUse environment-specific settings such as API_BASE_URL for the production service address. Check a health endpoint and verify a real user flow after releasing. Inspect runtime logs for errors such as database timeouts. If a release breaks a required workflow, a known working build can be restored.",
   "example": "Commit → Build → Checks → Deploy → Verify",
   "outcome": "The build is checked before and after release.",
   "questions": [
@@ -686,6 +2446,86 @@
     ],
     "answer": 0,
     "explanation": "A post-deployment check verifies the hosted application."
+   },
+   {
+    "prompt": "What is a deployment?",
+    "options": [
+     "Changing a local file name in an editor",
+     "Adding a new database column without using an environment",
+     "Moving a prepared build into an environment where it can run"
+    ],
+    "answer": 2,
+    "explanation": "Deployment releases a runnable build to its target environment."
+   },
+   {
+    "prompt": "Why inspect runtime logs after a production problem?",
+    "options": [
+     "They record what the running service encountered",
+     "They always contain the complete source code of each dependency",
+     "They automatically roll back the deployment"
+    ],
+    "answer": 0,
+    "explanation": "Logs help identify failures and conditions on the host."
+   },
+   {
+    "prompt": "What does an environment variable such as API_BASE_URL normally supply?",
+    "options": [
+     "The text of every lesson heading",
+     "A fixed password that must be embedded in the UI",
+     "A deployment-specific API address"
+    ],
+    "answer": 2,
+    "explanation": "Environment settings let the same code use different service addresses."
+   },
+   {
+    "prompt": "If GET /health returns 200 immediately after release, what does it most directly indicate?",
+    "options": [
+     "Every workflow and browser version passed a test",
+     "There were no errors before deployment",
+     "The health endpoint responded successfully"
+    ],
+    "answer": 2,
+    "explanation": "A health response is one signal and should be complemented by user-flow checks."
+   },
+   {
+    "prompt": "A production log reports a database connection timeout. Which setting is relevant to inspect?",
+    "options": [
+     "The host application's database connection configuration",
+     "The colour palette of the settings screen",
+     "The width of the course image"
+    ],
+    "answer": 0,
+    "explanation": "A timeout can indicate that the service cannot reach its configured database."
+   },
+   {
+    "prompt": "A built index.html calls a staging API in production. What is the likely configuration problem?",
+    "options": [
+     "The build or host is using the staging API address",
+     "The HTML uses too many headings",
+     "The browser has no keyboard controls enabled"
+    ],
+    "answer": 0,
+    "explanation": "The production environment must use the intended service address."
+   },
+   {
+    "prompt": "What should you verify after deploying a course app?",
+    "options": [
+     "Only that a source folder still exists locally",
+     "Only that a version number appears in the repository",
+     "A key user flow such as signing in and opening a course"
+    ],
+    "answer": 2,
+    "explanation": "A short verification checks whether the deployed app works for users."
+   },
+   {
+    "prompt": "A release breaks a required production workflow. What can restore service quickly if a known good build exists?",
+    "options": [
+     "Hide the failing feature in the documentation",
+     "Roll back to the previously working release",
+     "Delete logs from the failing release"
+    ],
+    "answer": 1,
+    "explanation": "A rollback can restore a working deployment while the issue is investigated."
    }
   ]
  },
@@ -693,7 +2533,7 @@
   "id": "realtime",
   "title": "Real-Time Features",
   "summary": "Send updates while a client is connected.",
-  "theory": "Polling requests updates at intervals. Server-sent events stream updates from server to browser. WebSockets support two-way communication on a live connection.",
+  "theory": "Polling requests updates at intervals. Server-sent events stream updates from server to browser. WebSockets support two-way communication on a live connection.\n\nA polling timer written as setInterval(refresh, 5000) asks for another update about every five seconds. EventSource listens for server-sent events. A WebSocket can send messages back with socket.send. Handle a closed connection so the user can see the state and the app can reconnect when appropriate.",
   "example": "New course seat count → server update → connected page",
   "outcome": "The seat count updates without a full page reload.",
   "questions": [
@@ -716,6 +2556,86 @@
     ],
     "answer": 1,
     "explanation": "Repeated requests look for changes."
+   },
+   {
+    "prompt": "What direction do server-sent events normally carry updates?",
+    "options": [
+     "From server to browser",
+     "From browser to server only",
+     "Between database columns"
+    ],
+    "answer": 0,
+    "explanation": "Server-sent events open a stream for messages sent by the server."
+   },
+   {
+    "prompt": "What is the benefit of keeping a live connection for frequent updates?",
+    "options": [
+     "The browser never needs to reconnect",
+     "The server no longer needs to send any data",
+     "Events can arrive without a new scheduled request for each one"
+    ],
+    "answer": 2,
+    "explanation": "A live connection can deliver updates as they happen."
+   },
+   {
+    "prompt": "How often can setInterval(refresh, 5000) call refresh in normal conditions?",
+    "options": [
+     "About every five seconds",
+     "About every 5000 seconds",
+     "Only after the user signs out"
+    ],
+    "answer": 0,
+    "explanation": "The interval is supplied in milliseconds."
+   },
+   {
+    "prompt": "What does new EventSource('/updates') open?",
+    "options": [
+     "A folder in the local project",
+     "A server-sent event stream for incoming updates",
+     "A connection for direct SQL queries"
+    ],
+    "answer": 1,
+    "explanation": "EventSource receives events from a server endpoint."
+   },
+   {
+    "prompt": "What does socket.send('ready') do on an open WebSocket?",
+    "options": [
+     "Sends the message ready to the peer",
+     "Starts a five-second polling timer",
+     "Replaces the page heading automatically"
+    ],
+    "answer": 0,
+    "explanation": "send writes a message to the open socket."
+   },
+   {
+    "prompt": "Why should an app handle a WebSocket close event?",
+    "options": [
+     "It can show disconnection and decide whether to reconnect",
+     "A close event proves all pending updates arrived",
+     "The event automatically saves every missing message offline"
+    ],
+    "answer": 0,
+    "explanation": "Handling closure lets the app react to loss of the live connection."
+   },
+   {
+    "prompt": "A dashboard needs only occasional status checks. Which simple approach may be sufficient?",
+    "options": [
+     "Open a new socket each time the page scrolls",
+     "Reload every page continuously",
+     "Poll the status endpoint at a sensible interval"
+    ],
+    "answer": 2,
+    "explanation": "Polling is a practical option when updates are infrequent."
+   },
+   {
+    "prompt": "A browser needs a one-way stream of notifications sent by the server. Which fits?",
+    "options": [
+     "Server-sent events",
+     "A browser-only localStorage key",
+     "A one-time page load with no later requests"
+    ],
+    "answer": 0,
+    "explanation": "A server-sent event stream can deliver ongoing one-way updates."
    }
   ]
  },
@@ -723,7 +2643,7 @@
   "id": "scale",
   "title": "Architecture and Scaling",
   "summary": "Divide responsibilities and handle growth.",
-  "theory": "Use separate presentation, application and storage responsibilities. Cache appropriate public reads and put slower background work into a queue where it does not delay the response.",
+  "theory": "Use separate presentation, application and storage responsibilities. Cache appropriate public reads and put slower background work into a queue where it does not delay the response.\n\nA repository handles data access. A cache hit lets a public response reuse a stored value, while an edit may require expiring that value. Put a report or digest that takes a long time into a job queue so the server can acknowledge the request before the work finishes.",
   "example": "Browser → API → database\n                 ↘ background queue",
   "outcome": "Longer work can be handled by a background worker.",
   "questions": [
@@ -746,6 +2666,86 @@
     ],
     "answer": 2,
     "explanation": "A valid cached result can avoid repeated work."
+   },
+   {
+    "prompt": "Why separate presentation, application logic and storage?",
+    "options": [
+     "Keep each responsibility easier to change and test",
+     "Make every screen access storage in a different way",
+     "Move every visible label into the database"
+    ],
+    "answer": 0,
+    "explanation": "Clear boundaries make changes more focused."
+   },
+   {
+    "prompt": "What kind of response is a straightforward candidate for a shared cache?",
+    "options": [
+     "A catalogue response that is public and safe to reuse",
+     "A private note response shared across unrelated users",
+     "A one-time login code that changes on every request"
+    ],
+    "answer": 0,
+    "explanation": "Public content avoids mixing data between users."
+   },
+   {
+    "prompt": "Why call queue.add(reportJob) in a route that accepts a slow report request?",
+    "options": [
+     "Force the current browser to render the entire report first",
+     "Delete the queued work before responding",
+     "Schedule the slow work outside the immediate response"
+    ],
+    "answer": 2,
+    "explanation": "A worker can process slow jobs after the request is accepted."
+   },
+   {
+    "prompt": "What does a cache hit mean in a cache.get('public-catalogue') lookup?",
+    "options": [
+     "A usable entry was found for that key",
+     "The database must always be queried",
+     "No previous result is available"
+    ],
+    "answer": 0,
+    "explanation": "On a cache hit the response may be served from the stored entry."
+   },
+   {
+    "prompt": "In a request flow screen → service → repository, which layer normally reads stored records?",
+    "options": [
+     "The repository",
+     "The screen's layout code",
+     "The app's page title"
+    ],
+    "answer": 0,
+    "explanation": "The repository is responsible for accessing the data store."
+   },
+   {
+    "prompt": "After a course is edited, the public cache still returns the old title. What is missing?",
+    "options": [
+     "An invalidation or refresh of the cached record",
+     "A new label on the edit button",
+     "A wider card for the old title"
+    ],
+    "answer": 0,
+    "explanation": "Invalidating outdated entries lets later requests see the latest value."
+   },
+   {
+    "prompt": "A large email digest takes several minutes. How should an API accept the request?",
+    "options": [
+     "Hold every other user request until the email is sent",
+     "Enqueue the work and return an acknowledgement",
+     "Move the entire reporting process into a static stylesheet"
+    ],
+    "answer": 1,
+    "explanation": "A background worker can process the digest without delaying the initial response."
+   },
+   {
+    "prompt": "Requests repeatedly fetch the same public homepage data. What change could reduce repeated database work?",
+    "options": [
+     "Duplicate the request per visitor to check for differences",
+     "Cache the public response with an appropriate expiry",
+     "Return a random version of the catalogue"
+    ],
+    "answer": 1,
+    "explanation": "A valid shared cache can satisfy repeated public reads."
    }
   ]
  },
@@ -753,7 +2753,7 @@
   "id": "project",
   "title": "Full-Stack Project",
   "summary": "Combine a UI, backend, database and deployment.",
-  "theory": "Build a responsive course catalogue. Retrieve records using an API, allow authorised edits, handle failure in the UI and verify a key flow after deployment.",
+  "theory": "Build a responsive course catalogue. Retrieve records using an API, allow authorised edits, handle failure in the UI and verify a key flow after deployment.\n\nVerify creation with a fresh read and verify editing by reloading after a change. Use PATCH for a partial edit and show a retry when the API returns an error. Check editing with both an allowed and a restricted account, and keep the mobile catalogue inside the viewport.",
   "example": "GET /api/courses\nPOST /api/courses\nPATCH /api/courses/{id}",
   "outcome": "A responsive interface reads and updates persistent course data.",
   "questions": [
@@ -776,6 +2776,86 @@
     ],
     "answer": 0,
     "explanation": "The server must authorise writes."
+   },
+   {
+    "prompt": "Which layers does a full-stack course catalogue combine?",
+    "options": [
+     "Only an HTML file and a screenshot directory",
+     "A browser interface, an API and data storage",
+     "Only the database without a way to use it"
+    ],
+    "answer": 1,
+    "explanation": "A full-stack workflow connects user interactions to server logic and persistent data."
+   },
+   {
+    "prompt": "Why include a loading, empty and error state in the course catalogue?",
+    "options": [
+     "They replace every course description",
+     "Each state tells the learner what happened and what they can do",
+     "They make the database use fewer columns by default"
+    ],
+    "answer": 1,
+    "explanation": "Explicit states help users interpret what the app is showing."
+   },
+   {
+    "prompt": "After POST /courses returns 201, what does GET /courses/{id} help check?",
+    "options": [
+     "The new course can be read through the API",
+     "The browser resized the page automatically",
+     "The authorisation rule permits edits for everyone"
+    ],
+    "answer": 0,
+    "explanation": "Reading the new record independently helps verify persistence."
+   },
+   {
+    "prompt": "If fetch('/api/courses') receives a 500 response, what should an error handler show?",
+    "options": [
+     "A message that all updates were saved",
+     "A clear loading failure with an option to retry",
+     "An empty catalogue marked as a successful response"
+    ],
+    "answer": 1,
+    "explanation": "A 500 status signals a server-side failure, not an empty result."
+   },
+   {
+    "prompt": "Which request shape suits updating only the course title?",
+    "options": [
+     "PATCH /courses/{id} with the new title",
+     "GET /courses/{id} with the new title",
+     "DELETE /courses/{id} with the new title"
+    ],
+    "answer": 0,
+    "explanation": "A partial update can change one field without replacing the resource."
+   },
+   {
+    "prompt": "At 360px the catalogue grid overflows. Which CSS adjustment fits a mobile-first layout?",
+    "options": [
+     "Set a fixed width of 1000px on every card",
+     "Use one flexible column at narrow widths and add columns at wider widths",
+     "Turn off the browser's viewport scaling to fit the layout"
+    ],
+    "answer": 1,
+    "explanation": "Flexible columns and a wider breakpoint keep small screens usable."
+   },
+   {
+    "prompt": "What should a project demo show to prove a course edit persists?",
+    "options": [
+     "Only show a button labeled Edit",
+     "Change the title in DevTools and keep the page open",
+     "Edit a course, reload or retrieve it, and confirm the new value"
+    ],
+    "answer": 2,
+    "explanation": "A fresh read demonstrates that the backend persisted the change."
+   },
+   {
+    "prompt": "How would you verify restricted edits before submission?",
+    "options": [
+     "Assume the route is safe because the button is hidden",
+     "Test an allowed account and a restricted account against the same edit operation",
+     "Share the privileged account with every reviewer"
+    ],
+    "answer": 1,
+    "explanation": "Both allowed and denied behaviour matter when verifying access control."
    }
   ]
  }
