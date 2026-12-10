@@ -10,13 +10,20 @@ import 'firebase_app_config.dart';
 import 'notes_api.dart';
 
 class FirebaseNotesApi implements NotesSource {
-  FirebaseNotesApi({required this.userId}) : _client = http.Client();
+  FirebaseNotesApi({
+    required this.userId,
+    http.Client? client,
+    FirebaseAuth? auth,
+    String? databaseUrl,
+  }) : _client = client ?? http.Client(),
+       _auth = auth,
+       _databaseUrl = databaseUrl ?? FirebaseAppConfig.databaseUrl;
 
   static const _projectId = FirebaseAppConfig.projectId;
-  static const _databaseUrl = FirebaseAppConfig.databaseUrl;
 
   final http.Client _client;
   final String userId;
+  final String _databaseUrl;
   FirebaseAuth? _auth;
   bool _closed = false;
 
