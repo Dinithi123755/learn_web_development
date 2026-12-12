@@ -22,24 +22,28 @@ class StudyNote {
   );
 
   factory StudyNote.fromJson(Map<String, Object?> json) {
-    if (json case {
-      'id': final int id,
-      'topicId': final String topicId,
-      'title': final String title,
-      'body': final String body,
-    }) {
-      final version = json['version'] ?? 1;
-      if (version is int && version > 0) {
-        return StudyNote(
-          id: id,
-          topicId: topicId,
-          title: title,
-          body: body,
-          version: version,
-        );
-      }
+    final id = json['id'];
+    final topicId = json['topicId'];
+    final title = json['title'];
+    final body = json['body'];
+    final version = json['version'] ?? 1;
+
+    if (id is! int ||
+        topicId is! String ||
+        title is! String ||
+        body is! String ||
+        version is! int ||
+        version <= 0) {
+      throw const FormatException('Invalid note fields.');
     }
-    throw const FormatException('Invalid note fields.');
+
+    return StudyNote(
+      id: id,
+      topicId: topicId,
+      title: title,
+      body: body,
+      version: version,
+    );
   }
 
   Map<String, Object?> toRow() => {

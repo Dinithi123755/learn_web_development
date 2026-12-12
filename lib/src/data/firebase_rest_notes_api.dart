@@ -114,30 +114,27 @@ class FirebaseRestNotesApi implements NotesSource {
 
   @override
   Future<void> sendChange(NoteChange change) async {
-    final method = switch (change.operation) {
-      NoteOperation.create => 'POST',
-      NoteOperation.update => 'PATCH',
-      NoteOperation.delete => 'DELETE',
+    final operation = change.operation;
+    final (method, expectedStatus) = switch (operation) {
+      NoteOperation.create => ('POST', 201),
+      NoteOperation.update => ('PATCH', 200),
+      NoteOperation.delete => ('DELETE', 204),
     };
-    final expectedStatus = switch (change.operation) {
-      NoteOperation.create => 201,
-      NoteOperation.update => 200,
-      NoteOperation.delete => 204,
-    };
-    final id = change.operation == NoteOperation.create ? null : change.note.id;
+    final id = operation == NoteOperation.create ? null : change.note.id;
     final request = await _authenticatedRequest(method, await _notesUrl(id));
     request.headers['Idempotency-Key'] = change.key;
-    if (change.expectedVersion case final int version) {
+    final version = change.expectedVersion;
+    if (version != null) {
       request.headers['If-Match'] = '"$version"';
     }
-    if (change.operation != NoteOperation.delete) {
+    if (operation != NoteOperation.delete) {
       final fields = change.note.toJson();
-      if (change.operation == NoteOperation.update) fields.remove('id');
+      if (operation == NoteOperation.update) fields.remove('id');
       request.headers['Content-Type'] = 'application/json; charset=utf-8';
       request.body = jsonEncode(fields);
     }
     final response = await _send(request, expectedStatus);
-    if (change.operation == NoteOperation.delete) return;
+    if (operation == NoteOperation.delete) return;
     try {
       final saved = _parseNote(jsonDecode(utf8.decode(response.bodyBytes)));
       if (saved.id != change.note.id || saved.version != change.note.version) {

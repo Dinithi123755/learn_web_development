@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../data/firebase_auth_service.dart';
 import '../models/quiz_attempt.dart';
 import '../models/study_note.dart';
 import '../models/topic.dart';
-import '../data/firebase_auth_service.dart';
 import '../viewmodels/study_controller.dart';
 
 part 'roadmap_screen.dart';
@@ -18,6 +18,8 @@ const _violet = Color(0xFF5B35D6);
 const _ink = Color(0xFF211A3D);
 const _mint = Color(0xFFCEF8E9);
 
+enum _StudyTab { roadmap, lessons, quizzes, notes, progress }
+
 class StudyShell extends StatefulWidget {
   const StudyShell({super.key, this.authService});
 
@@ -28,7 +30,7 @@ class StudyShell extends StatefulWidget {
 }
 
 class _StudyShellState extends State<StudyShell> {
-  int _tab = 0;
+  _StudyTab _tab = _StudyTab.roadmap;
   bool _loggingOut = false;
   String? _lessonId;
   String? _quizId;
@@ -37,7 +39,7 @@ class _StudyShellState extends State<StudyShell> {
     if (!context.read<StudyController>().canOpenTopic(topic.id)) return;
     setState(() {
       _lessonId = topic.id;
-      _tab = 1;
+      _tab = _StudyTab.lessons;
     });
   }
 
@@ -45,7 +47,7 @@ class _StudyShellState extends State<StudyShell> {
     if (!context.read<StudyController>().canTakeQuiz(topic.id)) return;
     setState(() {
       _quizId = topic.id;
-      _tab = 2;
+      _tab = _StudyTab.quizzes;
     });
   }
 
@@ -269,13 +271,14 @@ class _StudyShellState extends State<StudyShell> {
       bottomNavigationBar: study.loading || study.loadError != null
           ? null
           : NavigationBar(
-              selectedIndex: _tab,
+              selectedIndex: _tab.index,
               onDestinationSelected: (index) {
+                final tab = _StudyTab.values[index];
                 setState(() {
-                  _tab = index;
-                  if (index == 2) _quizId = null;
+                  _tab = tab;
+                  if (tab == _StudyTab.quizzes) _quizId = null;
                 });
-                if (index == 3) study.refreshOnlineNotes();
+                if (tab == _StudyTab.notes) study.refreshOnlineNotes();
               },
               destinations: const [
                 NavigationDestination(
@@ -337,9 +340,9 @@ class _StudyShellState extends State<StudyShell> {
         index + 1 < topics.length ? topics[index + 1] : null;
 
     switch (_tab) {
-      case 0:
+      case _StudyTab.roadmap:
         return _Roadmap(onOpen: _openLesson);
-      case 1:
+      case _StudyTab.lessons:
         return _LessonScreen(
           key: ValueKey(topics[lessonIndex].id),
           topic: topics[lessonIndex],
@@ -347,7 +350,7 @@ class _StudyShellState extends State<StudyShell> {
           onOpen: _openLesson,
           onQuiz: () => _openQuiz(topics[lessonIndex]),
         );
-      case 2:
+      case _StudyTab.quizzes:
         return selectedQuiz < 0
             ? _QuizList(onOpen: _openQuiz)
             : _QuizScreen(
@@ -357,9 +360,9 @@ class _StudyShellState extends State<StudyShell> {
                 onOpenLesson: _openLesson,
                 onBack: () => setState(() => _quizId = null),
               );
-      case 3:
+      case _StudyTab.notes:
         return const _NotesScreen();
-      default:
+      case _StudyTab.progress:
         return const _ProgressScreen();
     }
   }

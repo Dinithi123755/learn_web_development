@@ -6,6 +6,8 @@ class _ProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final study = context.watch<StudyController>();
+    final topics = study.topics;
+    final completedCount = study.quizCompletedCount;
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
       children: [
@@ -21,13 +23,11 @@ class _ProgressScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${study.quizCompletedCount} / ${study.topics.length} quizzes completed',
+                  '$completedCount / ${topics.length} quizzes completed',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 7),
-                LinearProgressIndicator(
-                  value: study.quizCompletedCount / study.topics.length,
-                ),
+                LinearProgressIndicator(value: completedCount / topics.length),
                 const SizedBox(height: 12),
                 Text('${study.attemptedCount} topic quizzes attempted'),
               ],
@@ -35,22 +35,23 @@ class _ProgressScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        for (final topic in study.topics)
+        for (final topic in topics)
           Card(
             child: ListTile(
               title: Text(topic.title),
-              subtitle: Text(
-                !study.canOpenTopic(topic.id)
-                    ? 'Topic locked'
-                    : study.isComplete(topic.id)
-                    ? 'Lesson completed'
-                    : 'Lesson not completed',
-              ),
+              subtitle: Text(_lessonStatus(study, topic)),
               trailing: _quizStatus(study, topic),
             ),
           ),
       ],
     );
+  }
+
+  String _lessonStatus(StudyController study, Topic topic) {
+    if (!study.canOpenTopic(topic.id)) return 'Topic locked';
+    return study.isComplete(topic.id)
+        ? 'Lesson completed'
+        : 'Lesson not completed';
   }
 
   Widget _quizStatus(StudyController study, Topic topic) {

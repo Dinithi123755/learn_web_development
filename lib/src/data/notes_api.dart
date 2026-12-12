@@ -47,13 +47,14 @@ class NotesApi implements NotesSource {
 
   @override
   Future<void> sendChange(NoteChange change) async {
-    final (method, status) = switch (change.operation) {
+    final operation = change.operation;
+    final (method, status) = switch (operation) {
       NoteOperation.create => ('POST', 201),
       NoteOperation.update => ('PATCH', 200),
       NoteOperation.delete => ('DELETE', 204),
     };
     final endpoint = _endpoint;
-    final uri = change.operation == NoteOperation.create
+    final uri = operation == NoteOperation.create
         ? endpoint
         : endpoint.replace(
             path:
@@ -61,17 +62,18 @@ class NotesApi implements NotesSource {
           );
     final request = http.Request(method, uri);
     request.headers['Idempotency-Key'] = change.key;
-    if (change.expectedVersion case final int version) {
+    final version = change.expectedVersion;
+    if (version != null) {
       request.headers['If-Match'] = '"$version"';
     }
-    if (change.operation != NoteOperation.delete) {
+    if (operation != NoteOperation.delete) {
       final fields = change.note.toJson();
-      if (change.operation == NoteOperation.update) fields.remove('id');
+      if (operation == NoteOperation.update) fields.remove('id');
       request.headers['Content-Type'] = 'application/json; charset=utf-8';
       request.body = jsonEncode(fields);
     }
     final response = await _send(request, status);
-    if (change.operation == NoteOperation.delete) return;
+    if (operation == NoteOperation.delete) return;
     try {
       final saved = _parseNote(jsonDecode(utf8.decode(response.bodyBytes)));
       if (saved.id != change.note.id || saved.version != change.note.version) {

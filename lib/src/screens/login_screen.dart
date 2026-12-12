@@ -70,12 +70,15 @@ class _LoginScreenState extends State<LoginScreen> {
       if (error.code == 'user-not-found') {
         setState(() => _notice = _passwordResetNotice(email));
       } else {
-        setState(() => _error = switch (error.code) {
-          'invalid-email' => 'Enter a valid email address.',
-          'too-many-requests' => 'Too many attempts. Try again later.',
-          'network-request-failed' => 'Connect to the internet and try again.',
-          _ => 'Could not send a reset email. Please try again.',
-        });
+        setState(
+          () => _error = switch (error.code) {
+            'invalid-email' => 'Enter a valid email address.',
+            'too-many-requests' => 'Too many attempts. Try again later.',
+            'network-request-failed' =>
+              'Connect to the internet and try again.',
+            _ => 'Could not send a reset email. Please try again.',
+          },
+        );
       }
     } catch (_) {
       if (!mounted) return;
@@ -106,17 +109,10 @@ class _LoginScreenState extends State<LoginScreen> {
       await signIn();
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
-      final message = google
-          ? switch (error.code) {
-              'network-request-failed' => 'Connect to the internet to sign in.',
-              'account-exists-with-different-credential' ||
-              'credential-already-in-use' => 'This email already has an account. Use its original sign-in method.',
-              'operation-not-allowed' =>
-                'Google sign-in is unavailable. You can sign in with email.',
-              _ => 'Could not sign in with Google. Please try again.',
-            }
-          : _friendlyError(error.code);
       if (google) debugPrint('Firebase Google sign-in: ${error.code}');
+      final message = google
+          ? _googleAuthError(error.code)
+          : _friendlyError(error.code);
       setState(() => _error = message);
     } on GoogleSignInException catch (error) {
       if (!mounted) return;
@@ -144,6 +140,15 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     }
   }
+
+  String _googleAuthError(String code) => switch (code) {
+    'network-request-failed' => 'Connect to the internet to sign in.',
+    'account-exists-with-different-credential' || 'credential-already-in-use' =>
+      'This email already has an account. Use its original sign-in method.',
+    'operation-not-allowed' =>
+      'Google sign-in is unavailable. You can sign in with email.',
+    _ => 'Could not sign in with Google. Please try again.',
+  };
 
   String _friendlyError(String code) => switch (code) {
     'invalid-email' => 'Enter a valid email address.',

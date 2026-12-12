@@ -15,6 +15,8 @@ const topics = new Set(
 );
 const segmenter = new Intl.Segmenter();
 const noteFields = ['topicId', 'title', 'body'];
+const notesPath = '/users/:uid/notes';
+const notePath = `${notesPath}/:id`;
 
 class ApiError extends Error {
   constructor(status, message) {
@@ -132,6 +134,14 @@ function operationKey(request) {
   return key;
 }
 
+function expectedVersionHeader(request) {
+  const version = request.get('If-Match');
+  if (!/^"[1-9][0-9]*"$/.test(version ?? '')) {
+    throw new ApiError(400, 'Include the note version in If-Match.');
+  }
+  return version;
+}
+
 function etagFor(snapshot) {
   if (!snapshot.etag) throw new ApiError(502, 'Firebase did not provide a record version.');
   return snapshot.etag;
@@ -144,19 +154,19 @@ function sendNote(response, status, note) {
 
 app.use(express.json({ limit: '48kb' }));
 app.get('/health', (_request, response) => response.json({ status: 'ok', service: 'Firebase Notes REST API' }));
-app.use('/users/:uid/notes', (_request, response, next) => {
+app.use(notesPath, (_request, response, next) => {
   response.set('Cache-Control', 'no-store');
   next();
 });
 
-app.get('/users/:uid/notes', endpoint(async (request, response) => {
+app.get(notesPath, endpoint(async (request, response) => {
   const { uid, token } = currentUser(request);
   const result = await firebaseRequest(uid, null, token);
   checkFirebase(result);
   return response.json(result.value ?? {});
 }));
 
-app.get('/users/:uid/notes/:id', endpoint(async (request, response) => {
+app.get(notePath, endpoint(async (request, response) => {
   const { uid, token } = currentUser(request);
   const result = await firebaseRequest(uid, positiveId(Number(request.params.id)), token);
   checkFirebase(result);
@@ -164,7 +174,7 @@ app.get('/users/:uid/notes/:id', endpoint(async (request, response) => {
   return response.json(result.value);
 }));
 
-app.post('/users/:uid/notes', endpoint(async (request, response) => {
+app.post(notesPath, endpoint(async (request, response) => {
   const { uid, token } = currentUser(request);
   const key = operationKey(request);
   const note = validateNote(request.body);
@@ -182,14 +192,11 @@ app.post('/users/:uid/notes', endpoint(async (request, response) => {
   throw new ApiError(412, 'The note changed while it was being saved. Try again.');
 }));
 
-app.patch('/users/:uid/notes/:id', endpoint(async (request, response) => {
+app.patch(notePath, endpoint(async (request, response) => {
   const { uid, token } = currentUser(request);
   const id = positiveId(Number(request.params.id));
   const key = operationKey(request);
-  const expected = request.get('If-Match');
-  if (!/^"[1-9][0-9]*"$/.test(expected ?? '')) {
-    throw new ApiError(400, 'Include the note version in If-Match.');
-  }
+  const expected = expectedVersionHeader(request);
   for (let attempt = 0; attempt < 3; attempt++) {
     const current = await firebaseRequest(uid, id, token);
     checkFirebase(current);
@@ -208,14 +215,11 @@ app.patch('/users/:uid/notes/:id', endpoint(async (request, response) => {
   throw new ApiError(412, 'The note changed while it was being updated. Refresh and try again.');
 }));
 
-app.delete('/users/:uid/notes/:id', endpoint(async (request, response) => {
+app.delete(notePath, endpoint(async (request, response) => {
   const { uid, token } = currentUser(request);
   const id = positiveId(Number(request.params.id));
   operationKey(request);
-  const expected = request.get('If-Match');
-  if (!/^"[1-9][0-9]*"$/.test(expected ?? '')) {
-    throw new ApiError(400, 'Include the note version in If-Match.');
-  }
+  const expected = expectedVersionHeader(request);
   for (let attempt = 0; attempt < 3; attempt++) {
     const current = await firebaseRequest(uid, id, token);
     checkFirebase(current);

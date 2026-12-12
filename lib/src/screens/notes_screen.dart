@@ -63,6 +63,12 @@ class _NotesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final study = context.watch<StudyController>();
     final titles = {for (final topic in study.topics) topic.id: topic.title};
+    final onlineNotes = study.onlineNotes;
+    final deviceNotes = study.notes;
+    final isSyncing = study.onlineNotesLoading;
+    final syncError = study.onlineNotesError;
+    final syncNotice = study.onlineNotesNotice;
+    final pendingCount = study.pendingOnlineChanges;
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
       children: [
@@ -80,58 +86,53 @@ class _NotesScreen extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'Refresh online notes',
-              onPressed: study.onlineNotesLoading
-                  ? null
-                  : study.refreshOnlineNotes,
+              onPressed: isSyncing ? null : study.refreshOnlineNotes,
               icon: const Icon(Icons.refresh),
             ),
           ],
         ),
-        if (study.onlineNotesLoading)
+        if (isSyncing)
           const LinearProgressIndicator()
-        else if (study.onlineNotesError case final String message)
+        else if (syncError != null)
           Text(
-            message,
+            syncError,
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           )
-        else if (study.onlineNotes.isEmpty && study.pendingOnlineChanges == 0)
+        else if (onlineNotes.isEmpty && pendingCount == 0)
           const Text('No online notes yet.'),
-        if (study.pendingOnlineChanges > 0)
-          Text('Pending changes: ${study.pendingOnlineChanges}'),
-        if (study.onlineNotesNotice case final String notice) Text(notice),
+        if (pendingCount > 0) Text('Pending changes: $pendingCount'),
+        if (syncNotice != null) Text(syncNotice),
         const SizedBox(height: 8),
         FilledButton.icon(
-          onPressed: study.onlineNotesLoading ? null : () => _edit(context),
+          onPressed: isSyncing ? null : () => _edit(context),
           icon: const Icon(Icons.add),
           label: const Text('Add note'),
         ),
-        for (final note in study.onlineNotes)
+        for (final note in onlineNotes)
           _NoteCard(
             note: note,
             topicTitle: titles[note.topicId] ?? note.topicId,
             actions: [
               TextButton(
-                onPressed: study.onlineNotesLoading
-                    ? null
-                    : () => _edit(context, note: note),
+                onPressed: isSyncing ? null : () => _edit(context, note: note),
                 child: const Text('Edit'),
               ),
               TextButton(
-                onPressed: study.onlineNotesLoading
+                onPressed: isSyncing
                     ? null
                     : () => _delete(context, note, online: true),
                 child: const Text('Delete'),
               ),
             ],
           ),
-        if (study.notes.isNotEmpty) ...[
+        if (deviceNotes.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(
             'On this device',
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ],
-        for (final note in study.notes)
+        for (final note in deviceNotes)
           _NoteCard(
             note: note,
             topicTitle: titles[note.topicId] ?? note.topicId,

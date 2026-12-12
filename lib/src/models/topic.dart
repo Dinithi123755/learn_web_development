@@ -19,15 +19,20 @@ class Topic {
   final String outcome;
   final List<QuizQuestion> questions;
 
-  factory Topic.fromJson(Map<String, Object?> json) => Topic(
-    id: json['id']! as String,
-    title: json['title']! as String,
-    summary: json['summary']! as String,
-    theory: json['theory']! as String,
-    example: json['example']! as String,
-    outcome: json['outcome']! as String,
-    questions: (json['questions']! as List<Object?>)
-        .map((item) => QuizQuestion.fromJson(item! as Map<String, Object?>))
-        .toList(),
-  );
+  factory Topic.fromJson(Map<String, Object?> json) {
+    final questionData = json['questions']! as List<Object?>;
+    final questions = <QuizQuestion>[];
+    for (final item in questionData) {
+      questions.add(QuizQuestion.fromJson(item! as Map<String, Object?>));
+    }
+    return Topic(
+      id: json['id']! as String,
+      title: json['title']! as String,
+      summary: json['summary']! as String,
+      theory: json['theory']! as String,
+      example: json['example']! as String,
+      outcome: json['outcome']! as String,
+      questions: questions,
+    );
+  }
 }

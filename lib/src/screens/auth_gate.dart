@@ -111,15 +111,18 @@ class _SignedOutState extends State<_SignedOut> {
   bool _registering = false;
 
   @override
-  Widget build(BuildContext context) => _registering
-      ? RegisterScreen(
-          authService: widget.authService,
-          onBack: () => setState(() => _registering = false),
-        )
-      : LoginScreen(
-          authService: widget.authService,
-          onRegister: () => setState(() => _registering = true),
-        );
+  Widget build(BuildContext context) {
+    if (_registering) {
+      return RegisterScreen(
+        authService: widget.authService,
+        onBack: () => setState(() => _registering = false),
+      );
+    }
+    return LoginScreen(
+      authService: widget.authService,
+      onRegister: () => setState(() => _registering = true),
+    );
+  }
 }
 
 class _LoadingScreen extends StatelessWidget {

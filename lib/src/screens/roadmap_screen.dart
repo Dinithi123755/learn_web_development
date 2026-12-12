@@ -9,6 +9,7 @@ class _Roadmap extends StatelessWidget {
     final study = context.watch<StudyController>();
     final topics = study.topics;
     final next = study.currentTopic;
+    final completedCount = study.quizCompletedCount;
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
       children: [
@@ -46,12 +47,12 @@ class _Roadmap extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                '${study.quizCompletedCount} of ${topics.length} quizzes completed',
+                '$completedCount of ${topics.length} quizzes completed',
                 style: const TextStyle(color: Colors.white),
               ),
               const SizedBox(height: 7),
               LinearProgressIndicator(
-                value: study.quizCompletedCount / topics.length,
+                value: completedCount / topics.length,
                 color: _mint,
                 backgroundColor: Colors.white24,
                 borderRadius: BorderRadius.circular(20),

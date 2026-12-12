@@ -272,10 +272,13 @@ class StudyStore {
           whereArgs: [id],
         );
       }
+      final operation = current == null
+          ? NoteOperation.create
+          : NoteOperation.update;
       await _queueNoteChange(
         txn,
         note,
-        current == null ? NoteOperation.create : NoteOperation.update,
+        operation,
         expectedVersion: current?.version,
       );
     });
@@ -306,8 +309,12 @@ class StudyStore {
   }
 
   // A stable, JavaScript-safe ID lets later offline edits refer to an unsent note.
-  int _newNoteId() =>
-      _random.nextInt(1 << 26) * (1 << 26) + _random.nextInt(1 << 26) + 1;
+  int _newNoteId() {
+    const partSize = 1 << 26;
+    final upperPart = _random.nextInt(partSize);
+    final lowerPart = _random.nextInt(partSize);
+    return upperPart * partSize + lowerPart + 1;
+  }
 
   Future<void> _queueNoteChange(
     DatabaseExecutor db,

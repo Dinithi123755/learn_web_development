@@ -21,11 +21,14 @@ class StudyController extends ChangeNotifier {
               projectId: FirebaseAppConfig.projectId,
               userId: userId,
             ) {
-    if (_notesApi case final FirebaseRestNotesApi api) {
-      api.loadServerAddress = () => _store.noteSetting('notes_api_host');
+    final api = _notesApi;
+    if (api is FirebaseRestNotesApi) {
+      api.loadServerAddress = () => _store.noteSetting(_notesApiHostKey);
     }
   }
+
   static const questionsPerTopic = 10;
+  static const _notesApiHostKey = 'notes_api_host';
 
   static NotesSource _createNotesSource(String? userId) {
     if (userId != null) return FirebaseRestNotesApi(userId: userId);
@@ -118,13 +121,12 @@ class StudyController extends ChangeNotifier {
       if (_disposed) return;
       _attempts = await _store.attempts();
       if (_disposed) return;
-      _quizCompleted
-        ..clear()
-        ..addAll(
-          _attempts
-              .where((attempt) => attempt.total == questionsPerTopic)
-              .map((attempt) => attempt.topicId),
-        );
+      _quizCompleted.clear();
+      for (final attempt in _attempts) {
+        if (attempt.total == questionsPerTopic) {
+          _quizCompleted.add(attempt.topicId);
+        }
+      }
       await _store.selectNotesSource(_notesApi.storageKey);
       if (_disposed) return;
       _notes = await _store.notes();
@@ -152,8 +154,7 @@ class StudyController extends ChangeNotifier {
 
   Future<QuizAttempt> submit(Topic topic, List<int?> answers) async {
     if (!canTakeQuiz(topic.id)) throw StateError('This quiz is locked.');
-    if (answers.length != topic.questions.length ||
-        answers.any((answer) => answer == null)) {
+    if (answers.length != topic.questions.length || answers.contains(null)) {
       throw StateError('Answer all questions before submitting.');
     }
     var score = 0;
@@ -177,9 +178,10 @@ class StudyController extends ChangeNotifier {
     return attempt;
   }
 
-  Future<String> notesApiServerAddress() async =>
-      await _store.noteSetting('notes_api_host') ??
-      FirebaseRestNotesApi.defaultServerAddress;
+  Future<String> notesApiServerAddress() async {
+    final savedHost = await _store.noteSetting(_notesApiHostKey);
+    return savedHost ?? FirebaseRestNotesApi.defaultServerAddress;
+  }
 
   Future<void> saveNotesApiServerAddress(String address) async {
     final host = address.trim();
@@ -188,7 +190,7 @@ class StudyController extends ChangeNotifier {
         'Enter a valid IP address or host name without the port.',
       );
     }
-    await _store.saveNoteSetting('notes_api_host', host);
+    await _store.saveNoteSetting(_notesApiHostKey, host);
     await refreshOnlineNotes();
   }
 
@@ -272,10 +274,10 @@ class StudyController extends ChangeNotifier {
 
   Future<void> _syncOnlineNotes() async {
     if (_disposed) return;
-    final rejectedNotes = <int>{};
+    final rejectedNoteIds = <int>{};
     for (final change in await _store.pendingNoteChanges()) {
       if (_disposed) return;
-      if (rejectedNotes.contains(change.note.id)) continue;
+      if (rejectedNoteIds.contains(change.note.id)) continue;
       try {
         await _notesApi.sendChange(change);
       } on NotesApiException catch (error) {
@@ -284,7 +286,7 @@ class StudyController extends ChangeNotifier {
         await _store.keepConflictingNoteOnDevice(change.note.id);
         if (_disposed) return;
         _notes = await _store.notes();
-        rejectedNotes.add(change.note.id);
+        rejectedNoteIds.add(change.note.id);
         _onlineNotesNotice =
             '${error.message} A copy was saved on this device.';
         continue;

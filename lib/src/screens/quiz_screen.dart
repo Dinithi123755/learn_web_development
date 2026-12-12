@@ -14,32 +14,32 @@ class _QuizList extends StatelessWidget {
           'Topic Quizzes',
           'Complete a lesson to unlock its quiz.',
         ),
-        for (final topic in study.topics)
-          Card(
-            child: ListTile(
-              leading: Icon(
-                study.canTakeQuiz(topic.id)
-                    ? Icons.fact_check_outlined
-                    : Icons.lock_outline,
-              ),
-              title: Text(topic.title),
-              subtitle: Text(_status(study, topic)),
-              trailing: study.canTakeQuiz(topic.id)
-                  ? const Icon(Icons.chevron_right)
-                  : null,
-              onTap: study.canTakeQuiz(topic.id) ? () => onOpen(topic) : null,
-            ),
-          ),
+        for (final topic in study.topics) _quizTile(study, topic),
       ],
+    );
+  }
+
+  Widget _quizTile(StudyController study, Topic topic) {
+    final unlocked = study.canTakeQuiz(topic.id);
+    return Card(
+      child: ListTile(
+        leading: Icon(
+          unlocked ? Icons.fact_check_outlined : Icons.lock_outline,
+        ),
+        title: Text(topic.title),
+        subtitle: Text(_status(study, topic, unlocked)),
+        trailing: unlocked ? const Icon(Icons.chevron_right) : null,
+        onTap: unlocked ? () => onOpen(topic) : null,
+      ),
     );
   }
 }
 
-String _status(StudyController study, Topic topic) {
+String _status(StudyController study, Topic topic, bool unlocked) {
   if (!study.canOpenTopic(topic.id)) {
     return 'Locked · Complete the previous quiz';
   }
-  if (!study.canTakeQuiz(topic.id)) return 'Locked · Finish the lesson';
+  if (!unlocked) return 'Locked · Finish the lesson';
   final attempt = study.latestAttempt(topic.id);
   if (attempt != null) {
     return 'Completed · Latest score: ${attempt.score}/${attempt.total}';

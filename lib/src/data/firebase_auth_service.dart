@@ -74,12 +74,12 @@ class FirebaseAuthService {
   }) async {
     final normalizedEmail = email.trim();
     final currentUser = auth.currentUser;
-    if (currentUser?.isAnonymous == true) {
+    if (currentUser != null && currentUser.isAnonymous) {
       final credential = EmailAuthProvider.credential(
         email: normalizedEmail,
         password: password,
       );
-      await currentUser!.linkWithCredential(credential);
+      await currentUser.linkWithCredential(credential);
       return;
     }
     await auth.createUserWithEmailAndPassword(

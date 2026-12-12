@@ -45,6 +45,15 @@ class _LessonScreenState extends State<_LessonScreen> {
     final quizCompleted = study.hasCompletedQuiz(widget.topic.id);
     final attempt = study.latestAttempt(widget.topic.id);
     final next = widget.nextTopic;
+    var completionMessage =
+        'Lesson completed. Complete the quiz to unlock the next lesson.';
+    if (quizCompleted) {
+      final score = '${attempt?.score}/${attempt?.total}';
+      final nextStep = next == null
+          ? 'Roadmap complete.'
+          : 'Next lesson unlocked.';
+      completionMessage = 'Quiz completed with $score. $nextStep';
+    }
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
       children: [
@@ -110,11 +119,7 @@ class _LessonScreenState extends State<_LessonScreen> {
           )
         else ...[
           Text(
-            quizCompleted
-                ? next == null
-                      ? 'Quiz completed with ${attempt?.score}/${attempt?.total}. Roadmap complete.'
-                      : 'Quiz completed with ${attempt?.score}/${attempt?.total}. Next lesson unlocked.'
-                : 'Lesson completed. Complete the quiz to unlock the next lesson.',
+            completionMessage,
             style: const TextStyle(
               color: Color(0xFF0C5943),
               fontWeight: FontWeight.w700,
