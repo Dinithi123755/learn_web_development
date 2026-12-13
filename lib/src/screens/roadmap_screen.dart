@@ -13,65 +13,32 @@ class _Roadmap extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(
-              colors: [Color(0xFF21114D), Color(0xFF5B35D6)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Your learning roadmap',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                Text('$completedCount of ${topics.length} quizzes completed'),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(value: completedCount / topics.length),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => onOpen(next ?? topics.first),
+                  child: Text(
+                    next == null ? 'Revisit topics' : 'Continue learning',
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'YOUR LEARNING ROADMAP',
-                style: TextStyle(
-                  color: _mint,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.1,
-                  fontSize: 11,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'From first webpage\nto full-stack project',
-                style: TextStyle(
-                  color: Colors.white,
-                  height: 1.12,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 27,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                '$completedCount of ${topics.length} quizzes completed',
-                style: const TextStyle(color: Colors.white),
-              ),
-              const SizedBox(height: 7),
-              LinearProgressIndicator(
-                value: completedCount / topics.length,
-                color: _mint,
-                backgroundColor: Colors.white24,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              const SizedBox(height: 15),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: _mint,
-                  foregroundColor: _ink,
-                ),
-                onPressed: () => onOpen(next ?? topics.first),
-                child: Text(
-                  next == null ? 'Revisit topics' : 'Continue learning',
-                ),
-              ),
-            ],
-          ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 16),
         const _Heading(
           'All topics',
           'Complete each quiz to unlock the next lesson.',

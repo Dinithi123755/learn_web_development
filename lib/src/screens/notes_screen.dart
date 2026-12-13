@@ -15,6 +15,7 @@ class _NotesScreen extends StatelessWidget {
     );
     if (draft == null || !context.mounted) return;
     try {
+      // Device-only notes skip the sync queue.
       final save = online ? study.saveOnlineNote : study.saveNote;
       await save(
         id: note?.id,

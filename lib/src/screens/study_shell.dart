@@ -180,6 +180,7 @@ class _StudyShellState extends State<StudyShell> {
   Future<void> _logout() async {
     final authService = widget.authService;
     if (authService == null || _loggingOut) return;
+    // Check for unsynced notes before logout.
     final pending = context.read<StudyController>().pendingOnlineChanges;
     final confirmed = await showDialog<bool>(
       context: context,

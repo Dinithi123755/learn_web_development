@@ -50,6 +50,7 @@ class _AuthGateState extends State<AuthGate> {
         final service = serviceSnapshot.data;
         if (service == null) return const _LoadingScreen();
 
+        // Switch screens when the user signs in or out.
         return StreamBuilder<User?>(
           stream: service.userChanges,
           builder: (context, userSnapshot) {
@@ -66,6 +67,7 @@ class _AuthGateState extends State<AuthGate> {
             if (user == null || user.isAnonymous) {
               return _SignedOut(authService: service);
             }
+            // Start a new controller when the account changes.
             return ChangeNotifierProvider(
               key: ValueKey(user.uid),
               create: (_) => StudyController(userId: user.uid)..initialise(),

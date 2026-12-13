@@ -72,6 +72,7 @@ class FirebaseRestNotesApi implements NotesSource {
   }
 
   Future<Uri> _notesUrl([int? id]) async {
+    // Use the server address saved in Profile if available.
     final address = (await loadServerAddress?.call() ?? defaultServerAddress)
         .trim();
     if (!isValidServerAddress(address)) {
@@ -122,6 +123,7 @@ class FirebaseRestNotesApi implements NotesSource {
     };
     final id = operation == NoteOperation.create ? null : change.note.id;
     final request = await _authenticatedRequest(method, await _notesUrl(id));
+    // Reuse the same key when retrying a change.
     request.headers['Idempotency-Key'] = change.key;
     final version = change.expectedVersion;
     if (version != null) {

@@ -72,6 +72,7 @@ class StudyController extends ChangeNotifier {
   bool isComplete(String topicId) => _completed.contains(topicId);
   bool hasCompletedQuiz(String topicId) => _quizCompleted.contains(topicId);
 
+  // Continue from the first topic with an unfinished quiz.
   Topic? get currentTopic {
     for (final topic in _topics) {
       if (!hasCompletedQuiz(topic.id)) return topic;
@@ -87,6 +88,7 @@ class StudyController extends ChangeNotifier {
     return false;
   }
 
+  // Finish the lesson to unlock its quiz.
   bool canTakeQuiz(String topicId) =>
       canOpenTopic(topicId) && isComplete(topicId);
 
@@ -105,6 +107,7 @@ class StudyController extends ChangeNotifier {
     loadError = null;
     _refresh();
     try {
+      // Load the course from the app so it works offline.
       final raw = await rootBundle.loadString('assets/course.json');
       if (_disposed) return;
       final data = jsonDecode(raw) as List<Object?>;
@@ -173,6 +176,7 @@ class StudyController extends ChangeNotifier {
     );
     await _store.saveAttempt(attempt);
     _attempts.insert(0, attempt);
+    // Submitting the quiz unlocks the next lesson at any score.
     _quizCompleted.add(topic.id);
     _refresh();
     return attempt;
@@ -235,6 +239,7 @@ class StudyController extends ChangeNotifier {
     _onlineNotesNotice = null;
     _refresh();
     try {
+      // Show the saved change before waiting for the API.
       if (localChange != null) {
         await localChange();
         await _loadOnlineNotes();
@@ -266,6 +271,7 @@ class StudyController extends ChangeNotifier {
   void _retryPendingNotes() {
     _notesRetry?.cancel();
     if (_disposed || _pendingOnlineChanges == 0) return;
+    // Retry only if there are changes left to sync.
     _notesRetry = Timer(
       const Duration(seconds: 8),
       () => unawaited(refreshOnlineNotes()),
@@ -275,6 +281,7 @@ class StudyController extends ChangeNotifier {
   Future<void> _syncOnlineNotes() async {
     if (_disposed) return;
     final rejectedNoteIds = <int>{};
+    // Send changes in order so a new note arrives before its edits.
     for (final change in await _store.pendingNoteChanges()) {
       if (_disposed) return;
       if (rejectedNoteIds.contains(change.note.id)) continue;

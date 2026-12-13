@@ -72,8 +72,10 @@ function validateNote(body, id) {
 async function firebaseRequest(uid, id, token, method = 'GET', data, etag) {
   const path = `/users/${encodeURIComponent(uid)}/notes${id == null ? '' : `/${id}`}.json`;
   const url = new URL(path, `${databaseUrl}/`);
+  // Pass the user's token to Firebase to check access.
   url.searchParams.set('auth', token);
   const headers = { Accept: 'application/json' };
+  // Use the ETag to avoid overwriting a newer edit.
   if (method === 'GET') headers['X-Firebase-ETag'] = 'true';
   if (etag) headers['If-Match'] = etag;
   const body = data === undefined ? undefined : JSON.stringify(data);
@@ -201,6 +203,7 @@ app.patch(notePath, endpoint(async (request, response) => {
     const current = await firebaseRequest(uid, id, token);
     checkFirebase(current);
     if (current.value == null) throw new ApiError(404, 'This note no longer exists.');
+    // The edit may have worked even if the app missed the reply.
     if (current.value.lastOperation === key) return sendNote(response, 200, current.value);
     if (expected !== `"${current.value.version}"`) {
       throw new ApiError(412, 'This note changed on the server. Refresh and try again.');
@@ -223,6 +226,7 @@ app.delete(notePath, endpoint(async (request, response) => {
   for (let attempt = 0; attempt < 3; attempt++) {
     const current = await firebaseRequest(uid, id, token);
     checkFirebase(current);
+    // A retry can find the note already deleted.
     if (current.value == null) return response.status(204).end();
     if (expected !== `"${current.value.version}"`) {
       throw new ApiError(412, 'This note changed on the server. Refresh and try again.');

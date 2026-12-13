@@ -114,6 +114,7 @@ void main() {
     });
   });
 
+  // Use mock responses so these tests don't change real notes.
   group('Firebase Notes API', () {
     test('GET reads notes from the user database path', () async {
       final note = _note(id: 7, title: 'HTML tags');

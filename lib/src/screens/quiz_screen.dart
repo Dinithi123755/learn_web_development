@@ -93,6 +93,7 @@ class _QuizScreenState extends State<_QuizScreen> {
 
   @override
   Widget build(BuildContext context) => ListView(
+    // Start at the top so the score is visible after submission.
     key: ValueKey(_result != null),
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
     children: [

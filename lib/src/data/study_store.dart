@@ -11,6 +11,7 @@ import '../models/study_note.dart';
 class StudyStore {
   StudyStore() : _databaseName = _legacyDatabaseName;
 
+  // Keep each user's notes and progress in a separate database.
   StudyStore.forAccount({required String projectId, required String userId})
     : _databaseName = _accountDatabaseName(projectId, userId);
 
@@ -246,6 +247,7 @@ class StudyStore {
     )!;
   }
 
+  // Save the note and its pending change in one transaction.
   Future<void> queueOnlineNote({
     int? id,
     required String topicId,
@@ -343,6 +345,7 @@ class StudyStore {
     );
   }
 
+  // Keep the latest local draft if the server rejects the change.
   Future<void> keepConflictingNoteOnDevice(int id) async {
     final db = await _database;
     await db.transaction((txn) async {
@@ -370,6 +373,7 @@ class StudyStore {
     final db = await _database;
     await db.transaction((txn) async {
       final pending = await txn.query('note_changes', limit: 1);
+      // Don't overwrite edits that are still waiting to sync.
       if (pending.isNotEmpty) return;
       final batch = txn.batch();
       batch.delete('online_notes');

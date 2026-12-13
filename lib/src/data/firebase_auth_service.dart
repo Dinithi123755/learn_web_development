@@ -59,6 +59,7 @@ class FirebaseAuthService {
       throw StateError('Google did not return an ID token.');
     }
 
+    // Use the Google ID token to sign in to Firebase.
     final credential = GoogleAuthProvider.credential(idToken: idToken);
     final user = auth.currentUser;
     if (user != null && user.isAnonymous) {

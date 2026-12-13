@@ -67,6 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _notice = _passwordResetNotice(email));
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
+      // Use the same message to keep account details private.
       if (error.code == 'user-not-found') {
         setState(() => _notice = _passwordResetNotice(email));
       } else {
